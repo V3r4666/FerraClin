@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indução de sequência rápida</title>
+<meta name="claude:search" content="Cábula interativa de indução de sequência rápida para intubação de adultos. Introduz-se o peso, a altura e o perfil do doente e a página sugere o hipnótico e o bloqueador neuromuscular, com a dose em mg/kg editável no próprio plano e o resultado em mg e mL. Os fármacos aparecem como etiquetas de seringa coloridas sobre fundo claro, com vasopressores de resgate, sedação em perfusão e contraindicações. Também conhecida como calculadora de RSI ou de intubação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111417);--ink:light-dark(#18202a,#eef0f2);--mut:light-dark(#56606b,#a0a8b1);
+--line:light-dark(#d6dde5,#2c3238);--card:light-dark(#ffffff,#191d22);--soft:light-dark(#f3f6f9,#161a1e);
+--acc:light-dark(#0a66b2,#62afe9);--accs:light-dark(#e3effa,#1a2c3d);--plan:light-dark(#eef5fb,#15202b);
+--ind:#ffe14d;--bzd:#ff9a3c;--nmb:#ff6b6b;--opi:#86cdee;--vp:#cdafe5;--ach:#85cb7e;--red:light-dark(#b00020,#ff8b98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 16px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+.top{border-top:6px solid var(--acc);padding-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start;padding-top:8px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label.t{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input[type=text],select{width:100%;font:inherit;font-size:20px;min-height:48px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select{font-size:16px}
+input:focus-visible,select:focus-visible,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+#wi{font-size:14px;margin:10px 0 0;color:var(--mut)}
+#wi b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:block;min-height:44px;padding:9px 14px;border:2px solid var(--line);border-radius:999px;font-weight:700;font-size:15px;line-height:1.2}
+.chip small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.chip input:checked+span{background:var(--accs);border-color:var(--acc);color:var(--ink)}
+#plan{background:var(--plan);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+#plan ul{margin:0;padding-left:20px}
+#plan li{margin-bottom:6px}
+.step{font-weight:700;margin:16px 0 6px;color:var(--mut)}
+.warn{background:#ffe14d;color:#111;padding:8px 12px;border-radius:8px;font-weight:700}
+.slot{border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.slot header{background:var(--c);padding:4px 8px}
+.slot header select{background:transparent;border:0;color:#111;font-size:22px;font-weight:700;min-height:44px;padding:4px 6px;cursor:pointer}
+.slot header select option{background:#fff;color:#111}
+.sb{padding:10px 14px 14px;display:grid;gap:8px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.res b{font-size:clamp(34px,5vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.res span{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.res small{flex-basis:100%;font-size:14px;color:var(--mut)}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:10px;align-items:center}
+.ed input[type=text]{font-size:18px;min-height:44px;text-align:right;padding:6px 8px}
+.ed .u{font-size:14px;color:var(--mut)}
+[data-c=ind]{--c:var(--ind)}[data-c=bzd]{--c:var(--bzd)}[data-c=nmb]{--c:var(--nmb)}[data-c=opi]{--c:var(--opi)}[data-c=vp]{--c:var(--vp)}[data-c=ach]{--c:var(--ach)}
+[data-c=rev]{--c:repeating-linear-gradient(135deg,#ff6b6b 0 12px,#fff 12px 24px)}
+[data-c=rev] .nm{background:#fff;padding:0 6px;border-radius:4px}
+.sec{background:var(--soft)}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer}
+.grp{font-size:15px;font-weight:700;color:var(--mut);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.lab header{background:var(--c);color:#111;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:21px}
+.pill{font-style:normal;font-size:13px;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#fff}
+.pill:empty{display:none}
+.rec .pill{background:#0a66b2;color:#fff}
+.ok .pill{color:#333}
+.avoid .pill{color:#b00020;border:1.5px solid #b00020}
+.lab .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.avoid .bd{opacity:.62}
+.out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.amt{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ml{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.rl{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.rng{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:-6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:4px 0 0;font-size:14px}
+dt{color:var(--mut)}dd{margin:0}
+.pro,.con{font-size:14px;margin:0}
+.con{color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 0;overflow:hidden}
+.row::before{content:"";background:var(--c);margin:-12px 0}
+.row b{font-size:18px}
+.row p{margin:2px 0 0;font-size:15px}
+.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+ul.ck{margin:0;padding-left:22px}ul.ck li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="band top"><div class="in">
+<h1>Cábula de indução de sequência rápida</h1>
+<p class="mut">Doses de referência para adultos: confirme sempre com o protocolo do serviço e ajuste ao doente.</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in hero">
+<section>
+<h2>Doente</h2>
+<div class="f">
+<div><label class="t" for="w">Peso (kg)</label><input type="text" id="w" inputmode="decimal" autocomplete="off"></div>
+<div><label class="t" for="h">Altura (cm)</label><input type="text" id="h" inputmode="decimal" autocomplete="off"></div>
+<div><label class="t" for="sx">Sexo</label><select id="sx"><option value="m">Masculino</option><option value="f">Feminino</option></select></div>
+</div>
+<p id="wi"></p>
+<h3>Perfil (pode escolher vários)</h3>
+<div class="chips" id="chips"></div>
+<p class="mut" style="font-size:13px;margin-top:12px">Abre com valores de exemplo (70 kg, 170 cm, estável).</p>
+</section>
+
+<section id="plan" aria-live="polite">
+<h2 id="ph">Plano para este doente</h2>
+<p class="warn" id="pw" hidden>Introduza um peso entre 30 e 250 kg.</p>
+<p class="step">Primeiro, o hipnótico</p>
+<div class="slot" id="s-ind"></div>
+<p class="step">Logo a seguir, o bloqueador</p>
+<div class="slot" id="s-nmb"></div>
+<div id="fbox" hidden><p class="step">Opcional, 3 min antes</p><div class="slot" id="s-opi"></div></div>
+<div id="pextra"></div>
+</section>
+</div></div>
+
+<div class="band sec"><div class="in">
+<div class="hd"><h2>Todos os fármacos</h2><button id="reset" type="button">Repor doses do perfil</button></div>
+<p class="mut">As doses aqui e no plano estão ligadas: mudar uma muda a outra. As cores seguem as etiquetas de seringa de anestesia.</p>
+<p class="grp">Hipnóticos</p><div class="grid" id="g-ind"></div>
+<p class="grp">Bloqueadores neuromusculares</p><div class="grid" id="g-nmb"></div>
+<p class="grp">Opioide e reversão</p><div class="grid" id="g-adj"></div>
+</div></div>
+
+<div class="band"><div class="in two">
+<section>
+<h2>Resgate hemodinâmico</h2>
+<div class="rows" id="resc"></div>
+</section>
+<section>
+<h2>Sedação após intubar</h2>
+<p class="mut">Iniciar logo após confirmar o tubo, sobretudo com rocurónio.</p>
+<div class="rows" id="sed"></div>
+</section>
+</div></div>
+
+<div class="band sec"><div class="in two">
+<section>
+<h2>Antes de induzir</h2>
+<ul class="ck">
+<li>Pré-oxigenar 3 min com O<sub>2</sub> a 100% (ou 8 inspirações máximas); VNI ou ONAF se hipoxémico; manter oxigénio nasal durante a apneia.</li>
+<li>Posição: cabeceira a 20–30°, rampa nos obesos.</li>
+<li>Acesso EV a correr, monitorização completa e capnografia ligada.</li>
+<li>Aspiração ligada, laringoscópio ou videolaringoscópio, dois tubos, guia ou bougie, máscara laríngea.</li>
+<li>Plano B e C combinados com a equipa: máscara laríngea, depois cricotiroidotomia.</li>
+<li>Otimizar a hemodinâmica antes: fluidos e noradrenalina prontos ou já em curso.</li>
+<li>Confirmar o tubo por capnografia; auscultar; RX tórax depois.</li>
+</ul>
+</section>
+<section>
+<h2>Não usar succinilcolina se</h2>
+<ul class="ck">
+<li>Hipercaliemia conhecida ou provável (K⁺ &gt; 5,5; DRC sem diálise recente).</li>
+<li>Queimaduras, esmagamento ou rabdomiólise com mais de 24–48 h.</li>
+<li>Lesão medular, AVC ou outra desnervação com défice há mais de 72 h.</li>
+<li>Doença neuromuscular: distrofias, miopatias, ELA, Guillain-Barré, esclerose múltipla.</li>
+<li>Imobilização prolongada ou internamento em UCI há vários dias.</li>
+<li>História pessoal ou familiar de hipertermia maligna.</li>
+<li>Défice de pseudocolinesterase conhecido (efeito muito prolongado).</li>
+</ul>
+<p class="mut" style="margin-top:10px">Nestes casos: rocurónio 1,2 mg/kg com sugamadex disponível.</p>
+</section>
+</div></div>
+
+<footer class="band"><div class="in">
+<p>Ferramenta de apoio à decisão, não substitui o juízo clínico nem os protocolos locais. No obeso (IMC ≥ 30) os hipnóticos, o fentanilo e o rocurónio são calculados pelo peso magro (fórmula de Janmahasatian); a succinilcolina e o sugamadex pelo peso real.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(x,d=1)=>Number(x).toLocaleString('pt-PT',{maximumFractionDigits:d});
+const num=v=>parseFloat(String(v).replace(',','.'));
+const D={
+ prop:{n:'Propofol',c:'ind',g:'ind',min:.5,max:2.5,st:.1,def:2,conc:[[20,'2% · 20 mg/mL'],[10,'1% · 10 mg/mL']],w:'lbw',on:'30–45 s',dur:'5–10 min',pro:'Broncodilatação ligeira, anticonvulsivante, baixa a PIC.',con:'Hipotensão e depressão miocárdica marcadas. Dor à injeção.'},
+ ket:{n:'Cetamina',c:'ind',g:'ind',min:.5,max:2,st:.1,def:1.5,conc:[[50,'50 mg/mL'],[10,'10 mg/mL']],w:'lbw',on:'45–60 s',dur:'10–20 min',pro:'Mantém a PA e a ventilação. Broncodilatadora e analgésica.',con:'Taquicardia e HTA (cautela na doença coronária e dissecção). Secreções, agitação ao acordar. No choque muito avançado pode deprimir o miocárdio.'},
+ etom:{n:'Etomidato',c:'ind',g:'ind',min:.1,max:.3,st:.05,def:.3,conc:[[2,'2 mg/mL']],w:'lbw',on:'30–60 s',dur:'3–10 min',pro:'O mais estável hemodinamicamente.',con:'Supressão suprarrenal transitória (dose única aceitável). Mioclonias, náuseas.'},
+ midaz:{n:'Midazolam',c:'bzd',g:'ind',min:.05,max:.3,st:.05,def:.2,conc:[[1,'1 mg/mL'],[5,'5 mg/mL']],w:'lbw',on:'1–3 min',dur:'15–30 min',pro:'Anticonvulsivante. Existe em todo o lado.',con:'Início lento e hipotensão: a pior opção para ISR.'},
+ roc:{n:'Rocurónio',c:'nmb',g:'nmb',min:.6,max:1.6,st:.1,def:1.2,conc:[[10,'10 mg/mL']],w:'lbw',on:'60–90 s',dur:'45–70 min',pro:'Sem contraindicações além de alergia. Reversível com sugamadex.',con:'Paralisia longa: iniciar sedação logo após intubar.'},
+ sux:{n:'Succinilcolina',c:'nmb',g:'nmb',min:1,max:2,st:.1,def:1.5,conc:[[20,'20 mg/mL'],[50,'50 mg/mL']],w:'tbw',on:'45–60 s',dur:'6–10 min',pro:'O início mais rápido e o efeito mais curto.',con:'Sobe o K⁺ ~0,5 mEq/L. Bradicardia, fasciculações, hipertermia maligna. Ver contraindicações.'},
+ fent:{n:'Fentanilo',c:'opi',g:'adj',u:'µg',min:.5,max:3,st:.5,def:1.5,conc:[[50,'50 µg/mL']],w:'lbw',on:'2–3 min (dar 3 min antes)',dur:'30–60 min',pro:'Atenua a resposta simpática à laringoscopia (HIC, HTA, dissecção, isquemia).',con:'Hipotensão e apneia. Evitar ou reduzir no choque.'},
+ sug:{n:'Sugamadex',c:'rev',g:'adj',min:2,max:16,st:2,def:16,conc:[[100,'100 mg/mL']],w:'tbw',on:'≈ 3 min',dur:'—',pro:'16 mg/kg reverte de imediato uma dose de ISR de rocurónio (não intubo, não oxigeno).',con:'Não reverte succinilcolina nem hipnóticos. 2–4 mg/kg para bloqueio residual.'}
+};
+const P=[
+ {id:'estavel',l:'Estável',s:'hemodinâmica normal',rec:['prop','roc','sux'],av:[],def:{},note:'Propofol é a escolha habitual. Ter noradrenalina à mão: a hipotensão pós-intubação é frequente mesmo em doentes estáveis.'},
+ {id:'choque',l:'Choque ou sépsis',s:'PAS < 90, lactato alto',rec:['ket','etom','roc'],av:['prop','midaz','fent'],def:{ket:1,etom:.15,prop:.5,midaz:.05,roc:1.4},note:'Reduzir o hipnótico para metade. O débito baixo atrasa o início: esperar 60–90 s. Ressuscitar antes de induzir e ter noradrenalina em seringa ou já em perfusão.'},
+ {id:'asma',l:'Asma ou DPOC',s:'broncospasmo',rec:['ket','roc'],av:[],def:{ket:1.5},note:'A cetamina é broncodilatadora. Depois de intubar: FR baixa (8–10/min), tempo expiratório longo, vigiar auto-PEEP.'},
+ {id:'tce',l:'TCE, HIC ou AVC',s:'proteger o cérebro',rec:['prop','etom','roc','fent'],av:[],def:{fent:2},note:'Evitar hipotensão (PAS ≥ 110 mmHg) e hipoxia. Fentanilo 2–3 µg/kg 3 min antes atenua o pico hipertensivo. A cetamina não está contraindicada.'},
+ {id:'cardio',l:'Cardiopatia grave',s:'IC, estenose aórtica, isquemia',rec:['etom','ket','roc'],av:['prop'],def:{etom:.2,ket:1,fent:1},note:'Etomidato é o mais neutro; cetamina em dose baixa é alternativa, mas aumenta FC e consumo de O₂. Na estenose aórtica a hipotensão descompensa depressa.'},
+ {id:'idoso',l:'Idoso ou frágil',s:'≥ 75 anos',rec:['ket','etom','roc'],av:[],def:{prop:1,etom:.2,ket:1,midaz:.05,fent:1},note:'Reduzir hipnóticos 30–50% e injetar devagar. O tempo braço-cérebro é maior: não repetir antes de 60 s.'},
+ {id:'semsux',l:'Sem succinilcolina',s:'contraindicação (ver lista)',rec:['roc'],av:['sux'],def:{},note:'Rocurónio 1,2 mg/kg com sugamadex 16 mg/kg disponível.'},
+ {id:'mal',l:'Estado de mal epiléptico',s:'convulsões ativas',rec:['prop','midaz','roc'],av:[],def:{},note:'Propofol e midazolam são anticonvulsivantes. O bloqueio esconde as convulsões: manter antiepiléticos e pedir EEG.'}
+];
+const ORD={ind:['prop','ket','etom','midaz'],nmb:['roc','sux']};
+const LBL={rec:'Recomendado',ok:'Aceitável',avoid:'Evitar'};
+const RESC=[
+ {n:'Noradrenalina',c:'vp',d:'5–10 µg em bólus; perfusão 0,05–0,5 µg/kg/min',p:'1 mg em 100 mL = 10 µg/mL → 0,5–1 mL por bólus',o:'Primeira escolha na hipotensão pós-indução e no choque. Iniciar perfusão cedo se instável.'},
+ {n:'Atropina',c:'ach',d:'0,5 mg, repetir até 3 mg',p:'Ampola de 0,5 mg/mL ou 1 mg/mL',o:'Bradicardia (laringoscopia, succinilcolina repetida).'},
+ {n:'Adrenalina',c:'vp',d:'10–20 µg em bólus',p:'1 mg em 100 mL = 10 µg/mL → 1–2 mL',o:'Hipotensão grave, anafilaxia, peri-paragem.'},
+ {n:'Fenilefrina',c:'vp',d:'50–200 µg em bólus, cada 1–2 min',p:'10 mg em 100 mL SF = 100 µg/mL → 0,5–2 mL',o:'Alternativa com FC normal ou alta. Pode baixar a FC.'},
+ {n:'Efedrina',c:'vp',d:'5–10 mg em bólus',p:'Diluir para 5 mg/mL (ex.: 50 mg em 10 mL) → 1–2 mL',o:'Alternativa com FC baixa.'}
+];
+const SED=[
+ {n:'Fentanilo',c:'opi',lo:.5,hi:2,u:'µg',conc:50,cl:'50 µg/mL, puro'},
+ {n:'Propofol 2%',c:'ind',lo:1,hi:4,u:'mg',conc:20,cl:'20 mg/mL'},
+ {n:'Midazolam',c:'bzd',lo:.02,hi:.1,u:'mg',conc:1,cl:'1 mg/mL'}
+];
+const S={w:'70',h:'170',sx:'m',p:['estavel'],dose:{},conc:{},pick:{}};
+
+function W(){const w=num(S.w)||0,h=num(S.h)||0;let bmi=0,ibw=0,lbw=w;
+ if(h>=120&&h<=230&&w>0){const m=h/100;bmi=w/(m*m);ibw=(S.sx==='f'?45.5:50)+.91*(h-152.4);lbw=S.sx==='f'?9270*w/(8780+244*bmi):9270*w/(6680+216*bmi)}
+ const ob=bmi>=30;return{w,bmi,ibw,lbw,ob,ok:w>=30&&w<=250,dw:k=>ob&&k==='lbw'?lbw:w}}
+const sel=()=>P.filter(p=>S.p.includes(p.id));
+function status(id){const s=sel();if(!s.length)return'';if(s.some(p=>p.av.includes(id)))return'avoid';if(s.some(p=>p.rec.includes(id)))return'rec';return'ok'}
+function defDose(id){const v=sel().map(p=>p.def[id]).filter(x=>x!=null);if(!v.length)return D[id].def;return id==='roc'?Math.max(...v):Math.min(...v)}
+const dose=id=>S.dose[id]??defDose(id);
+const conc=id=>S.conc[id]??D[id].conc[0][0];
+const concL=id=>(D[id].conc.find(c=>c[0]==conc(id))||D[id].conc[0])[1];
+function calc(id){const w=W(),kg=w.dw(D[id].w),pk=dose(id),amt=pk*kg;return{kg,pk,amt,ml:amt/conc(id),ok:w.ok}}
+function amtT(id,a){const v=a<10?Math.round(a*10)/10:Math.round(a);return nf(v)+' '+(D[id].u||'mg')}
+function auto(g){let best=ORD[g][0],bs=-1e9;ORD[g].forEach((id,i)=>{let sc=-i*.001;sel().forEach(p=>{const r=p.rec.indexOf(id);if(r>=0)sc+=1+(p.rec.length-r)*.01;if(p.av.includes(id))sc-=10});if(sc>bs){bs=sc;best=id}});return best}
+const pick=g=>S.pick[g]||auto(g);
+
+/* Plan slots: drug choice + editable dose */
+function slotHTML(g,ids){return `<header><select id="ps-${g}" aria-label="Fármaco">${ids.map(id=>`<option value="${id}">${D[id].n}</option>`).join('')}</select></header>
+<div class="sb"><div class="res"><b class="a"></b><span class="m"></span><small class="i"></small></div>
+<div class="ed"><input type="range" id="pr-${g}" aria-label="Dose por kg"><input type="text" id="pt-${g}" inputmode="decimal" autocomplete="off" aria-label="Dose por kg"><span class="u"></span></div></div>`}
+$('s-ind').innerHTML=slotHTML('ind',ORD.ind);
+$('s-nmb').innerHTML=slotHTML('nmb',ORD.nmb);
+$('s-opi').innerHTML=slotHTML('opi',['fent']);
+
+function card(id){const d=D[id],u=d.u||'mg';return `<article class="lab" id="k-${id}" data-c="${d.c}">
+<header><span class="nm">${d.n}</span><em class="pill"></em></header>
+<div class="bd"><div class="out"><span class="amt"></span><span class="ml"></span></div>
+<label class="rl" for="r-${id}"></label>
+<input type="range" id="r-${id}" data-d="${id}" min="${d.min}" max="${d.max}" step="${d.st}">
+<div class="rng"><span>${nf(d.min,2)}</span><span>${nf(d.max,2)} ${u}/kg</span></div>
+<label class="t" for="c-${id}" style="margin:4px 0 0">Concentração</label>
+<select id="c-${id}">${d.conc.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+<dl><dt>Início</dt><dd>${d.on}</dd><dt>Duração</dt><dd>${d.dur}</dd></dl>
+<p class="pro">${d.pro}</p><p class="con">${d.con}</p></div></article>`}
+
+$('chips').innerHTML=P.map(p=>`<label class="chip"><input type="checkbox" id="p-${p.id}" value="${p.id}"><span>${p.l}<small>${p.s}</small></span></label>`).join('');
+['ind','nmb','adj'].forEach(g=>$('g-'+g).innerHTML=Object.keys(D).filter(k=>D[k].g===g).map(card).join(''));
+$('resc').innerHTML=RESC.map(r=>`<div class="row" data-c="${r.c}"><div><b>${r.n}</b><p class="big">${r.d}</p><p>${r.p}</p><p class="mut">${r.o}</p></div></div>`).join('');
+
+function setSlot(g,id){const el=$('s-'+g),d=D[id],c=calc(id),u=d.u||'mg',st=status(id);
+ el.dataset.c=d.c;$('ps-'+g).value=id;
+ el.querySelector('.a').textContent=c.ok?amtT(id,c.amt):'—';
+ el.querySelector('.m').textContent=c.ok?nf(c.ml)+' mL':'';
+ el.querySelector('.i').textContent=`${concL(id)} · ${nf(c.kg,0)} kg${d.w==='lbw'&&W().ob?' (peso magro)':''} · início ${d.on}${st==='avoid'?' · a evitar neste perfil':''}`;
+ const r=$('pr-'+g),t=$('pt-'+g);r.min=d.min;r.max=d.max;r.step=d.st;r.dataset.d=id;t.dataset.d=id;
+ if(document.activeElement!==r)r.value=c.pk;if(document.activeElement!==t)t.value=nf(c.pk,2);
+ el.querySelector('.u').textContent=u+'/kg'}
+
+function extra(){const w=W(),s=sel(),n=pick('nmb'),g=calc('sug');
+ let h=`<h3>Ter preparado</h3><ul><li><b>Noradrenalina</b> 10 µg/mL: bólus de 5–10 µg (0,5–1 mL) se hipotensão</li><li><b>Atropina</b> 0,5 mg se bradicardia</li>${n==='roc'&&w.ok?`<li><b>Sugamadex ${amtT('sug',g.amt)}</b> (${nf(g.ml)} mL) se não conseguir intubar nem oxigenar</li>`:''}<li><b>Fentanilo em perfusão</b> para iniciar logo após intubar</li></ul>`;
+ const nt=s.map(p=>`<li><b>${p.l}:</b> ${p.note}</li>`);
+ if(w.ob)nt.push(`<li><b>Obesidade (IMC ${nf(w.bmi)}):</b> doses calculadas pelo peso magro (${nf(w.lbw,0)} kg), exceto succinilcolina e sugamadex (peso real).</li>`);
+ if(nt.length)h+=`<h3>Atenção</h3><ul>${nt.join('')}</ul>`;
+ $('pextra').innerHTML=h}
+
+function sed(){const w=W(),kg=w.dw('lbw');
+ $('sed').innerHTML=SED.map(r=>{const a=r.lo*kg,b=r.hi*kg,u=r.u;return `<div class="row" data-c="${r.c}"><div><b>${r.n}</b> <span class="mut">${r.cl}</span><p>${nf(r.lo,2)}–${nf(r.hi,2)} ${u}/kg/h</p><p class="big">${w.ok?`${nf(a/r.conc)}–${nf(b/r.conc)} mL/h`:'—'}</p><p class="mut">${w.ok?`${nf(a,a<10?1:0)}–${nf(b,b<10?1:0)} ${u}/h`:''}</p></div></div>`}).join('')}
+
+function update(){const w=W(),s=sel();
+ $('wi').innerHTML=w.bmi?`IMC <b>${nf(w.bmi)}</b> · peso ideal <b>${nf(w.ibw,0)} kg</b> · peso magro <b>${nf(w.lbw,0)} kg</b>`:'Indique a altura para calcular IMC, peso ideal e peso magro.';
+ P.forEach(p=>$('p-'+p.id).checked=S.p.includes(p.id));
+ $('ph').textContent=s.length?'Plano para este doente':'Escolha o perfil do doente';
+ $('pw').hidden=w.ok;
+ setSlot('ind',pick('ind'));setSlot('nmb',pick('nmb'));
+ const fo=s.some(p=>p.rec.includes('fent'));$('fbox').hidden=!fo;if(fo)setSlot('opi','fent');
+ for(const id in D){const d=D[id],c=calc(id),st=status(id),el=$('k-'+id),u=d.u||'mg';
+  el.className='lab '+st;el.querySelector('.pill').textContent=LBL[st]||'';
+  el.querySelector('.amt').textContent=c.ok?amtT(id,c.amt):'—';
+  el.querySelector('.ml').textContent=c.ok?nf(c.ml)+' mL':'';
+  el.querySelector('.rl').textContent=`${nf(c.pk,2)} ${u}/kg × ${nf(c.kg,0)} kg${d.w==='lbw'&&w.ob?' (peso magro)':''}`;
+  const r=$('r-'+id);if(document.activeElement!==r)r.value=c.pk;
+  $('c-'+id).value=conc(id)}
+ extra();sed()}
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S);
+document.addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(id==='w'||id==='h'||id==='sx')S[id]=t.value;
+ else if(id.startsWith('p-')){S.p=P.filter(p=>$('p-'+p.id).checked).map(p=>p.id);S.dose={};S.pick={}}
+ else if(id.startsWith('ps-'))S.pick[id.slice(3)]=t.value;
+ else if(id.startsWith('pt-')){const v=num(t.value),d=D[t.dataset.d];if(!(v>0))return;S.dose[t.dataset.d]=Math.min(v,d.max*2)}
+ else if(t.dataset.d)S.dose[t.dataset.d]=+t.value;
+ else if(id.startsWith('c-'))S.conc[id.slice(2)]=+t.value;
+ else return;
+ update()});
+document.addEventListener('focusout',e=>{if(e.target.id?.startsWith('pt-'))update()});
+$('reset').addEventListener('click',()=>{S.dose={};S.pick={};update()});
+function start(d){if(d&&typeof d==='object'&&'w' in d)Object.assign(S,d,{dose:d.dose||{},conc:d.conc||{},pick:d.pick||{},p:d.p||[]});
+ $('w').value=S.w;$('h').value=S.h;$('sx').value=S.sx;update()}
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
