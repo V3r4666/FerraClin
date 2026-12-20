@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="VL · FerraClin">
 <title>Indução de sequência rápida</title>
-<meta name="claude:search" content="Cábula interativa de indução de sequência rápida para intubação de adultos. Introduz-se o peso, a altura e o perfil do doente e a página sugere o hipnótico e o bloqueador neuromuscular, com a dose em mg/kg editável no próprio plano e o resultado em mg e mL. Os fármacos aparecem como etiquetas de seringa coloridas sobre fundo claro, com vasopressores de resgate, sedação em perfusão e contraindicações. Também conhecida como calculadora de RSI ou de intubação.">
+<meta name="claude:search" content="Cábula interativa de indução de sequência rápida para intubação de adultos. Introduz-se o peso, a altura e o perfil do doente e a página sugere o hipnótico e o bloqueador neuromuscular, com a dose em mg/kg editável no próprio plano e o resultado em mg e mL. Os fármacos aparecem como etiquetas de seringa coloridas sobre fundo claro, com vasopressores de resgate, sedação em perfusão e contraindicações. No fundo tem as fontes e um formulário para enviar correções. Também conhecida como calculadora de RSI ou de intubação.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -95,11 +96,22 @@ dt{color:var(--mut)}dd{margin:0}
 ul.ck{margin:0;padding-left:22px}ul.ck li{margin-bottom:6px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 [hidden]{display:none!important}
+.back{display:inline-block;color:var(--acc);text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.fb-by{color:var(--ink);font-size:15px;margin-top:16px}
+.fb-src{margin:0;padding-left:20px}.fb-src li{margin-bottom:4px}
+.fb-form{display:grid;gap:10px;max-width:640px;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.fb-form h3{margin:0;color:var(--ink)}
+.fb-form p{margin:0}
+.fb-form label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mut)}
+.fb-form select,.fb-form textarea,.fb-form input[type=text]{font:inherit;font-size:16px;font-weight:400;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.fb-form button{justify-self:start;background:var(--acc);color:#fff;border-color:var(--acc)}
+.fb-form a{color:var(--acc)}
 </style>
 </head>
 <body>
 
 <div class="band top"><div class="in">
+<a class="back" href="index.html">← FerraClin</a>
 <h1>Cábula de indução de sequência rápida</h1>
 <p class="mut">Doses de referência para adultos: confirme sempre com o protocolo do serviço e ajuste ao doente.</p>
 </div></div>
@@ -180,6 +192,29 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="in">
 <p>Ferramenta de apoio à decisão, não substitui o juízo clínico nem os protocolos locais. No obeso (IMC ≥ 30) os hipnóticos, o fentanilo e o rocurónio são calculados pelo peso magro (fórmula de Janmahasatian); a succinilcolina e o sugamadex pelo peso real.</p>
+<p class="fb-by"><b>FerraClin</b> · Elaborado por VL · Última atualização: dezembro de 2026</p>
+<p><b>Fontes</b></p>
+<ul class="fb-src">
+<li>Higgs A, et al. Guidelines for the management of tracheal intubation in critically ill adults (DAS, ICS, FICM, RCoA). Br J Anaesth 2018;120:323–352.</li>
+<li>Frerk C, et al. Difficult Airway Society 2015 guidelines for management of unanticipated difficult intubation in adults. Br J Anaesth 2015;115:827–848.</li>
+<li>Nightingale CE, et al. Peri-operative management of the obese surgical patient (AAGBI/SOBA). Anaesthesia 2015;70:859–876.</li>
+<li>Janmahasatian S, et al. Quantification of lean bodyweight. Clin Pharmacokinet 2005;44:1051–1065.</li>
+<li>Resumos das Características do Medicamento (RCM), INFARMED: propofol, cetamina, etomidato, midazolam, rocurónio, succinilcolina, sugamadex, fentanilo.</li>
+<li>ISO 26825:2020 — cores das etiquetas das seringas usadas em anestesia.</li>
+</ul>
+<form class="fb-form" id="fbf">
+<h3>Encontrou um erro ou tem uma sugestão?</h3>
+<p>Ao enviar, abre-se o GitHub com o texto já preenchido (precisa de conta GitHub). Não inclua dados de doentes.</p>
+<input type="hidden" id="fb-t" value="Indução de sequência rápida">
+<label for="fb-k">Tipo
+<select id="fb-k"><option>Dose ou concentração errada</option><option>Indicação ou contraindicação</option><option>Erro de cálculo</option><option>Texto ou gralha</option><option>Sugestão</option></select></label>
+<label for="fb-d">Descrição
+<textarea id="fb-d" rows="4" required placeholder="Fármaco, o que está errado e qual deve ser o valor correto"></textarea></label>
+<label for="fb-s">Fonte que suporta a correção (opcional)
+<input id="fb-s" type="text" autocomplete="off" placeholder="Ex.: RCM, guideline, protocolo do serviço"></label>
+<button type="submit">Enviar correção</button>
+<p id="fb-m" hidden>Abriu-se o GitHub numa nova janela: confirme o texto e carregue em «Create». Se não abriu, <a id="fb-a" target="_blank" rel="noopener">use este link</a>.</p>
+</form>
 </div></footer>
 
 <script>
@@ -311,6 +346,20 @@ $('reset').addEventListener('click',()=>{S.dose={};S.pick={};update()});
 function start(d){if(d&&typeof d==='object'&&'w' in d)Object.assign(S,d,{dose:d.dose||{},conc:d.conc||{},pick:d.pick||{},p:d.p||[]});
  $('w').value=S.w;$('h').value=S.h;$('sx').value=S.sx;update()}
 H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+<script>
+{
+const g=id=>document.getElementById(id).value.trim();
+document.getElementById('fbf').addEventListener('submit',e=>{
+ e.preventDefault();
+ const t=g('fb-t'),k=g('fb-k'),d=g('fb-d'),s=g('fb-s');
+ const body=`**Ferramenta:** ${t}\n**Tipo:** ${k}\n\n**Descrição:**\n${d}\n\n**Fonte:** ${s||'—'}\n\n_Enviado pelo formulário de correções do FerraClin._`;
+ const url='https://github.com/V3r4666/FerraClin/issues/new?title='+encodeURIComponent('[Correção] '+t+': '+k)+'&body='+encodeURIComponent(body);
+ document.getElementById('fb-a').href=url;
+ document.getElementById('fb-m').hidden=false;
+ const w=window.open(url,'_blank');if(w)w.opener=null;
+});
 }
 </script>
 </body>

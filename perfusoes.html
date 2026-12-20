@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b6bcb">
+<meta name="author" content="VL · FerraClin">
 <title>Calculadora de Perfusões — Medicina Interna e Cuidados Intensivos</title>
 <style>
   :root{
@@ -104,6 +105,14 @@
   .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin-top:10px;cursor:pointer}
   footer{max-width:1200px;margin:0 auto;padding:6px 18px 30px;color:var(--muted);font-size:12.5px}
   footer p{margin:6px 0}
+  .fb-by{color:var(--ink);font-size:14px;margin-top:14px!important}
+  .fb-src{margin:0;padding-left:20px}.fb-src li{margin-bottom:3px}
+  .fb-form{display:grid;gap:10px;max-width:640px;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
+  .fb-form h3{margin:0;font-size:17px;color:var(--ink)}
+  .fb-form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+  .fb-form select,.fb-form textarea,.fb-form input{font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+  .fb-form button{justify-self:start;font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+  .fb-form a{color:var(--accent)}
   .warnbox{background:var(--warn-soft);color:var(--warn);padding:10px 12px;border-radius:9px;font-size:13px;margin-top:10px}
   @media (max-width:860px){
     .layout{grid-template-columns:1fr;padding:12px;gap:12px}
@@ -168,6 +177,27 @@
   <p><b>Aviso:</b> ferramenta de apoio ao cálculo. Os intervalos de dose e diluições são indicativos para adultos e não substituem o juízo clínico, os protocolos da instituição nem o Resumo das Características do Medicamento (RCM). Confirme sempre a apresentação do fármaco, a concentração da seringa e a programação da bomba antes de administrar.</p>
   <p>Diluições marcadas <b>PT</b>: prática portuguesa descrita no guia de enfermagem Diluir.ME (diluir.me, que cita Arsénio 2012 e o Guia do Internista SPMI) e no RCM português (dexmedetomidina). Não são norma nacional — as diluições variam entre hospitais; confirme com o protocolo do seu serviço.</p>
   <p class="no-print">Funciona sem internet. Os dados do doente ficam apenas neste dispositivo (localStorage).</p>
+  <p class="fb-by"><b>FerraClin</b> · Elaborado por VL · Última atualização: dezembro de 2026</p>
+  <p><b>Fontes</b></p>
+  <ul class="fb-src">
+    <li>Diluir.ME — guia de diluições de enfermagem (diluir.me).</li>
+    <li>Arsénio et al. (2012), citado pelo Diluir.ME.</li>
+    <li>Guia do Internista, Sociedade Portuguesa de Medicina Interna (SPMI).</li>
+    <li>Resumos das Características do Medicamento (RCM), INFARMED.</li>
+  </ul>
+  <form class="fb-form no-print" id="fbf">
+    <h3>Encontrou um erro ou tem uma sugestão?</h3>
+    <p>Ao enviar, abre-se o GitHub com o texto já preenchido (precisa de conta GitHub). Não inclua dados de doentes.</p>
+    <input type="hidden" id="fb-t" value="Calculadora de Perfusões">
+    <label for="fb-k">Tipo
+      <select id="fb-k"><option>Dose ou concentração errada</option><option>Diluição</option><option>Erro de cálculo</option><option>Texto ou gralha</option><option>Sugestão</option></select></label>
+    <label for="fb-d">Descrição
+      <textarea id="fb-d" rows="4" required placeholder="Fármaco, o que está errado e qual deve ser o valor correto"></textarea></label>
+    <label for="fb-s">Fonte que suporta a correção (opcional)
+      <input id="fb-s" type="text" autocomplete="off" placeholder="Ex.: RCM, guideline, protocolo do serviço"></label>
+    <button type="submit">Enviar correção</button>
+    <p id="fb-m" hidden>Abriu-se o GitHub numa nova janela: confirme o texto e carregue em «Create». Se não abriu, <a id="fb-a" target="_blank" rel="noopener">use este link</a>.</p>
+  </form>
 </footer>
 
 <script>
@@ -688,6 +718,20 @@ function copySummary(){
 /* ===================== Arranque ===================== */
 renderPatient();
 selectDrug(store.get('drug','nora'));
+</script>
+<script>
+{
+  const g = id => document.getElementById(id).value.trim();
+  document.getElementById('fbf').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = g('fb-t'), k = g('fb-k'), d = g('fb-d'), s = g('fb-s');
+    const body = `**Ferramenta:** ${t}\n**Tipo:** ${k}\n\n**Descrição:**\n${d}\n\n**Fonte:** ${s || '—'}\n\n_Enviado pelo formulário de correções do FerraClin._`;
+    const url = 'https://github.com/V3r4666/FerraClin/issues/new?title=' + encodeURIComponent('[Correção] ' + t + ': ' + k) + '&body=' + encodeURIComponent(body);
+    const a = document.getElementById('fb-a'); a.href = url;
+    document.getElementById('fb-m').hidden = false;
+    const w = window.open(url, '_blank'); if (w) w.opener = null;
+  });
+}
 </script>
 </body>
 </html>
