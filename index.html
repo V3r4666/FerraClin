@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b6bcb">
+<meta name="author" content="VL · FerraClin">
 <title>FerraClin — Ferramentas de apoio à decisão clínica</title>
 <style>
   :root{
@@ -39,6 +40,14 @@
     color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
   .empty{color:var(--muted);display:none;padding:10px 0}
   footer{color:var(--muted);font-size:12.5px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+  footer p{margin:6px 0}
+  .fb-by{color:var(--ink);font-size:14px}
+  .fb-form{display:grid;gap:10px;max-width:640px;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
+  .fb-form h3{margin:0;font-size:17px;color:var(--ink);text-transform:none;letter-spacing:0}
+  .fb-form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+  .fb-form select,.fb-form textarea,.fb-form input{font:inherit;font-size:16px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+  .fb-form button{justify-self:start;font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+  .fb-form a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -68,6 +77,10 @@
         <div class="ico">🫁</div>
         <div><b>Indução de sequência rápida</b><small>Hipnótico e bloqueador por perfil do doente, doses em mg e mL, resgate hemodinâmico e sedação após intubar.</small></div>
       </a>
+      <a class="tool" href="FarmaVMER.html">
+        <div class="ico">🚑</div>
+        <div><b>FarmaVMER</b><small>Fármacos e doses do Guia VMER por cenário (PCR, cardio, trauma, pediatria…), cálculo por peso, carga A–Z e onde está na mala.</small></div>
+      </a>
     </div>
   </section>
 
@@ -92,7 +105,22 @@
   <div class="empty" id="empty">Nenhuma ferramenta encontrada.</div>
 
   <footer>
-    Ferramentas de apoio ao cálculo. Não substituem o juízo clínico, os protocolos da instituição nem o RCM dos medicamentos.
+    <p>Ferramentas de apoio ao cálculo. Não substituem o juízo clínico, os protocolos da instituição nem o RCM dos medicamentos.</p>
+    <p class="fb-by"><b>FerraClin</b> · Elaborado por VL · As fontes de cada ferramenta estão no fundo da respetiva página.</p>
+    <form class="fb-form" id="fbf">
+      <h3>Encontrou um erro ou tem uma sugestão?</h3>
+      <p>Ao enviar, abre-se o GitHub com o texto já preenchido (precisa de conta GitHub). Não inclua dados de doentes.</p>
+      <label for="fb-t">Ferramenta
+        <select id="fb-t"><option>Geral / página inicial</option><option>Calculadora de Perfusões</option><option>Indução de sequência rápida</option><option>FarmaVMER</option></select></label>
+      <label for="fb-k">Tipo
+        <select id="fb-k"><option>Dose ou concentração errada</option><option>Indicação ou contraindicação</option><option>Erro de cálculo</option><option>Texto ou gralha</option><option>Sugestão</option></select></label>
+      <label for="fb-d">Descrição
+        <textarea id="fb-d" rows="4" required placeholder="O que está errado e qual deve ser o valor ou texto correto"></textarea></label>
+      <label for="fb-s">Fonte que suporta a correção (opcional)
+        <input id="fb-s" type="text" autocomplete="off" placeholder="Ex.: RCM, guideline, protocolo do serviço"></label>
+      <button type="submit">Enviar correção</button>
+      <p id="fb-m" hidden>Abriu-se o GitHub numa nova janela: confirme o texto e carregue em «Create». Se não abriu, <a id="fb-a" target="_blank" rel="noopener">use este link</a>.</p>
+    </form>
   </footer>
 </div>
 <script>
@@ -106,6 +134,20 @@
     });
     document.getElementById('empty').style.display = any ? 'none' : 'block';
   });
+</script>
+<script>
+{
+  const g = id => document.getElementById(id).value.trim();
+  document.getElementById('fbf').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = g('fb-t'), k = g('fb-k'), d = g('fb-d'), s = g('fb-s');
+    const body = `**Ferramenta:** ${t}\n**Tipo:** ${k}\n\n**Descrição:**\n${d}\n\n**Fonte:** ${s || '—'}\n\n_Enviado pelo formulário de correções do FerraClin._`;
+    const url = 'https://github.com/V3r4666/FerraClin/issues/new?title=' + encodeURIComponent('[Correção] ' + t + ': ' + k) + '&body=' + encodeURIComponent(body);
+    const a = document.getElementById('fb-a'); a.href = url;
+    document.getElementById('fb-m').hidden = false;
+    const w = window.open(url, '_blank'); if (w) w.opener = null;
+  });
+}
 </script>
 </body>
 </html>

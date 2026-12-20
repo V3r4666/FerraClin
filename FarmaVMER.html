@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="VL · FerraClin">
+<meta name="claude:search" content="VMER, emergência pré-hospitalar, fármacos, doses, carga, mala, PCR, pediatria, INEM">
+<title>FarmaVMER — fármacos e doses VMER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111417);--ink:light-dark(#18202a,#eef0f2);--mut:light-dark(#56606b,#a0a8b1);
+  --line:light-dark(#d6dde5,#2c3238);--card:light-dark(#ffffff,#191d22);--soft:light-dark(#f3f6f9,#161a1e);
+  --acc:light-dark(#0a66b2,#62afe9);--accs:light-dark(#e6f0fa,#15283b);
+  --red:light-dark(#b00020,#ff8b98);--redbg:light-dark(#fdecee,#3a1a1f);
+  --warn:light-dark(#7a4f00,#ffcc66);--warnbg:light-dark(#fff5dc,#2f2610)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1200px;margin:0 auto}
+.top h1{font-size:20px;margin:0;flex:1 1 220px;letter-spacing:-.01em}
+.top h1 a{text-decoration:none;color:var(--mut);font-size:14px;font-weight:400;margin-right:6px}
+.kg{display:flex;align-items:center;gap:6px;font-weight:700}
+.kg input{width:84px;min-height:44px;font:inherit;font-size:20px;text-align:center;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--ink)}
+.kg button,.pre button{min-height:44px;min-width:44px;font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
+#q{flex:1 1 220px;min-height:44px;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#q:focus,.kg input:focus{outline:3px solid var(--accs)}
+.pre{display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:1200px;margin:8px auto 0;font-size:13px;color:var(--mut)}
+.pre button{min-height:34px;min-width:40px;padding:2px 8px;font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1200px;margin:8px auto 0;padding-bottom:2px;scrollbar-width:thin}
+nav button{flex:none;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0b1520);font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:14px}
+h2.g{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h3{margin:0;padding:10px 12px;font-size:17px;background:var(--soft);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+.card h3 small{margin-left:auto;font-weight:400;color:var(--mut);font-size:12px;text-align:right}
+.bd{padding:6px 12px 10px}
+.r{display:grid;grid-template-columns:minmax(96px,32%) 1fr;gap:4px 10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.r:last-child{border-bottom:0}
+.r>b{font-size:15px}
+.r .n{display:block;color:var(--mut);font-size:13.5px}
+.fc>b{color:var(--mut);font-weight:400;font-style:italic}
+.fc>b::after{content:"fora da carga";display:block;font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+.w{display:inline-block;margin:2px 0 0;padding:1px 7px;border-radius:6px;background:var(--accs);color:var(--acc);font-weight:700;font-size:14.5px;white-space:nowrap}
+.w.na{color:var(--mut);font-weight:400}
+ul{margin:6px 0;padding-left:18px}
+li{margin:2px 0}
+.warn{margin:8px 0 2px;padding:7px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.warn::before{content:"⚠ ";font-weight:700}
+.alert{margin:8px 0 2px;padding:7px 10px;border-radius:8px;background:var(--redbg);color:var(--red);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:700}
+.tbl{overflow-x:auto}
+tr.pick{cursor:pointer}
+tr.pick:hover{background:var(--soft)}
+tr.sel{background:var(--accs)}
+.loc{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-top:4px}
+.mini{display:flex;gap:8px;align-items:center;margin:6px 0}
+.mini input{width:70px;min-height:40px;font:inherit;font-size:18px;text-align:center;border:1px solid var(--acc);border-radius:8px;background:var(--card);color:var(--ink)}
+.tel{font-weight:700;font-size:17px;white-space:nowrap}
+#empty{display:none;color:var(--mut);padding:20px 0}
+footer{max-width:1200px;margin:10px auto 40px;padding:14px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:520px){.r{grid-template-columns:1fr}.top h1{font-size:18px}}
+@media print{header{position:static}nav,.pre{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1><a href="index.html">← FerraClin</a>FarmaVMER <small style="font-weight:400;color:var(--mut);font-size:14px">fármacos e doses</small></h1>
+    <div class="kg"><label for="kg">Peso</label>
+      <button type="button" data-step="-1" aria-label="Menos 1 kg">−</button>
+      <input id="kg" inputmode="decimal" value="70" autocomplete="off">
+      <button type="button" data-step="1" aria-label="Mais 1 kg">+</button> kg</div>
+    <input id="q" type="search" placeholder="Pesquisar fármaco, cenário…" autocomplete="off">
+  </div>
+  <div class="pre">Peso rápido:
+    <button type="button" data-kg="3.5">3,5</button><button type="button" data-kg="10">10</button><button type="button" data-kg="20">20</button>
+    <button type="button" data-kg="30">30</button><button type="button" data-kg="50">50</button><button type="button" data-kg="70">70</button>
+    <button type="button" data-kg="80">80</button><button type="button" data-kg="100">100</button>
+    <span>· valores a azul recalculam com o peso</span></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="empty" style="max-width:1200px;margin:0 auto;padding:0 14px 20px">Nada encontrado.</div>
+<footer>
+  <p><b>Fonte:</b> Guia VMER Almada v10.3 (HIC, NaCl 3%, AVC, TCE) — referência prática de farmacologia para equipas VMER, baseada em INEM, ERC 2025 e RCM. Fármacos marcados «fora da carga» são citados no guia mas não existem na carga da VMER.</p>
+  <p>Os cálculos por peso usam as concentrações da carga (preparação indicada). Ferramenta de apoio: não substitui o juízo clínico, os protocolos INEM/CODU nem o RCM. Confirmar sempre dose, diluição e via antes de administrar.</p>
+  <p>FerraClin · Elaborado por VL</p>
+</footer>
+<script>
+/* ---------- helpers de cálculo ---------- */
+// W(dose/kg mín, dose/kg máx, unidade, concentração na seringa (unidade/mL), dose máxima)
+const W=(d,h,u,c,m)=>`<span class="w" data-t="d" data-d="${d}" data-h="${h||''}" data-u="${u}" data-c="${c||''}" data-m="${m||''}"></span>`;
+// P(dose mcg/kg/min, concentração mcg/mL) → mL/h
+const P=(d,c)=>`<span class="w" data-t="p" data-d="${d}" data-c="${c}"></span>`;
+const M=()=>`<span class="w" data-t="m"></span>`;           // manutenção 4-2-1
+const PK=k=>`<span class="w" data-t="pk" data-k="${k}"></span>`; // Parkland
+const tel=(n)=>`<a class="tel" href="tel:${n.replace(/\s/g,'')}">${n}</a>`;
+
+/* ---------- localização na mala (p. mapa) ---------- */
+const LOC={C1:'Mala 1.ª abordagem · Comp. 1 Ressuscitação',C2:'Mala · Comp. 2 Cardio/Resp',C3:'Mala · Comp. 3 Analgesia/Sedação/RSI',
+  C4:'Mala · Comp. 4 Neuro/Antídotos/GI',BC:'Mala · Bolsa central SCA',BT:'Mala · Bolsas traseiras',FR:'Mala · Frente (glucose)',
+  AF:'Viatura · arca frigorífica',AQ:'Viatura · arca aquecida',FL:'Viatura · fluidos de reserva'};
+
+/* ---------- cenários ----------
+   r: [fármaco, dose, nota]  — fármaco começado por "~" = fora da carga */
+const S=[
+/* ===== REANIMAÇÃO ===== */
+{g:'Reanimação',ico:'⚡',t:'PCR adulto',r:[
+ ['Adrenalina',`1 mg EV/IO = 10 mL da seringa 0,1 mg/mL (1 mg + 9 mL NaCl 0,9%)`,`Não desfibrilhável: o mais cedo possível · Desfibrilhável: após o 3.º choque · repetir cada 3–5 min`],
+ ['Amiodarona',`300 mg EV/IO (2 amp) após o 3.º choque`,`+150 mg após o 5.º choque`],
+ ['Cristaloide',`Só se hipovolémia`,''],
+ ['Cálcio / bicarbonato',`Não por rotina`,`Só se causa específica (hiperK, intoxicação…)`]],
+ li:[`Choque bifásico ≥150 J (conforme equipamento)`,`Acesso: EV primeiro; IO após 2 tentativas EV falhadas`,`Hipotermia, grávida, pediatria: ver cartões próprios`]},
+{g:'Reanimação',ico:'🫀',t:'Via Verde PCR / eCPR',r:[],
+ li:[`Idade &lt;65 anos e critérios de elegibilidade do protocolo`,`SBV iniciado em &lt;5 min`,`Chegada ao hospital/UCI em &lt;45 min · início de eCPR em &lt;60 min`,
+ `CHULC (H. S. José): ${tel('967 070 794')}`,`CHULN (H. Santa Maria): ${tel('965 574 774')}`]},
+{g:'Reanimação',ico:'💓',t:'Pós-ROSC',r:[
+ ['Levetiracetam',`Se convulsões (ou valproato)`,`Ver cartão Convulsões`],
+ ['Noradrenalina',`Se PAM &lt;60–65 mmHg após fluidos`,`Ver cartão Sépsis/choque para mL/h`]],
+ li:[`SpO₂ 94–98%`,`PaCO₂ / EtCO₂ 35–45 mmHg`,`VT 6–8 mL/kg (peso ideal) ${W(6,8,'mL')}`,`PAM &gt;60–65 mmHg`,`Temperatura ≤37,5 ºC durante 36–72 h (evitar febre)`,`Cabeceira a 30º`]},
+{g:'Reanimação',ico:'🫁',t:'Indução de sequência rápida (adulto)',r:[
+ ['Fentanil',`1,5–3 mcg/kg (50 mcg/mL) ${W(1.5,3,'mcg',50)}`,`70 kg: 105–210 mcg = 2,1–4,2 mL`],
+ ['Etomidato',`0,2–0,3 mg/kg (2 mg/mL) ${W(0.2,0.3,'mg',2)}`,`Ex.: 20 mg`],
+ ['Cetamina',`1–2 mg/kg (50 mg/mL) ${W(1,2,'mg',50)}`,`70 kg: 1,4–2,8 mL`],
+ ['Propofol',`1–2 mg/kg (10 mg/mL) ${W(1,2,'mg',10)}`,`70 kg: 7–14 mL`],
+ ['Succinilcolina',`1 mg/kg (diluída 10 mg/mL) ${W(1,0,'mg',10)}`,`70 kg: 70 mg`],
+ ['Rocurónio',`1,2 mg/kg (10 mg/mL) ${W(1.2,0,'mg',10)}`,`70 kg: 84 mg = 8,4 mL`]],
+ li:[`VMI inicial: VT 6 mL/kg ${W(6,0,'mL')} · FR 12 · FiO₂ 50%`,`Ver também a ferramenta <a href="InducaoSequenciaRapida.html">Indução de sequência rápida</a>`],
+ warn:[`O guia indica succinilcolina 70 mg = 1,4 mL «(50 mg/mL)», o que só é verdade com a ampola pura. Com a diluição da carga (100 mg + 8 mL = 10 mg/mL) 70 mg = 7 mL. Confirmar a seringa.`]},
+{g:'Reanimação',ico:'💊',t:'Analgesia e sedação (adulto)',r:[
+ ['Paracetamol',`1 g EV`,''],
+ ['Metamizol',`1–2 g EV lento (2,5–5 mL de 400 mg/mL)`,''],
+ ['Morfina',`2,5–5 mg EV, titular (1 mg/mL → 2,5–5 mL)`,''],
+ ['Fentanil',`25–50 mcg EV (0,5–1 mL de 50 mcg/mL)`,''],
+ ['Cetamina',`10–20 mg EV em incrementos (0,2–0,4 mL de 50 mg/mL)`,''],
+ ['Naloxona',`Titulada se depressão respiratória por opioide`,'']]},
+
+/* ===== CARDIOVASCULAR ===== */
+{g:'Cardiovascular',ico:'🐢',t:'Bradicardia',r:[
+ ['Atropina',`0,5 mg EV (1 mL) cada 3–5 min, máx 3 mg`,`Não usar em BAV de alto grau com QRS largo`],
+ ['Adrenalina (perfusão)',`1 mg qsp 50 mL = 20 mcg/mL · 2–10 mcg/min`,`2 mcg/min = 6 mL/h · 3 = 9 · 5 = 15 · 10 = 30 mL/h · alternativa 1 mg qsp 100 mL = 10 mcg/mL`],
+ ['Isoprenalina',`1 mg (5 mL) + D5W qsp 50 mL = 20 mcg/mL · 5 mcg/min = 15 mL/h`,`RCM 0,01–0,15 mcg/kg/min ${P(0.01,20)} a ${P(0.15,20)} · alternativa 2 mg/500 mL = 4 mcg/mL`],
+ ['~Dopamina',`2–20 mcg/kg/min`,`(1–5 mcg/kg/min dose baixa)`]],
+ li:[`Transplantado cardíaco: aminofilina (atropina ineficaz)`,`Considerar pacing transcutâneo`]},
+{g:'Cardiovascular',ico:'🐇',t:'Taquicardia QRS estreito',r:[
+ ['Adenosina',`6 mg → 12 mg → 12 mg EV bólus rápido + flush`,`ERC: considerar 18 mg · cuidado asma e WPW`],
+ ['Labetalol',`5–20 mg EV em 1–2 min, repetir após 10 min`,`Máx 300 mg (5 mg/mL)`],
+ ['Propranolol',`100 mcg/kg total, em 3 doses cada 2–3 min ${W(0.1,0,'mg',1)}`,`Cada dose ≈ 1/3 do total`],
+ ['Digoxina',`0,5 mg em 50 mL D5W, em 30 min`,''],
+ ['~Verapamil',`2,5–5 mg EV em 2 min; depois 5–10 mg cada 15–30 min`,`Máx 20 mg`],
+ ['~Diltiazem',`Alternativa citada no guia`,''],
+ ['~Esmolol',`0,5 mg/kg em 1 min ${W(0.5,0,'mg')}`,`Depois 50–300 mcg/kg/min`]],
+ li:[`Instável: cardioversão sincronizada — flutter/TSV 70–120 J · FA energia máxima`]},
+{g:'Cardiovascular',ico:'〰️',t:'Taquicardia QRS largo / TV',r:[
+ ['Amiodarona',`300 mg em 100 mL D5W, em 10–60 min (instável: 10–20 min)`,`Depois 900 mg/24 h · +150 mg se necessário · máx 2 g/dia`],
+ ['Sulfato de magnésio',`2 g (10 mL; 8 mmol) EV em 1–2 min`,`Torsades de pointes · repetir após 10–15 min`]],
+ li:[`Instável: cardioversão sincronizada 120–150 J`]},
+{g:'Cardiovascular',ico:'❤️',t:'Síndrome coronária aguda',r:[
+ ['AAS',`300 mg VO (mastigar)`,''],
+ ['Acetilsalicilato de lisina',`900 mg EV (alternativa ao AAS)`,''],
+ ['Ticagrelor',`180 mg VO (2 comp)`,''],
+ ['Clopidogrel',`300 mg VO`,''],
+ ['Heparina',`5000 UI EV`,''],
+ ['Nitroglicerina',`0,5 mg SL`,`Não se TAS &lt;90, EAM inferior/VD, IPDE5 nas 24 h`],
+ ['~Enoxaparina',`0,5 mg/kg EV ${W(0.5,0,'mg')} + 1 mg/kg 12/12 h ${W(1,0,'mg')}`,''],
+ ['Morfina',`3–5 mg EV se dor refratária`,'']],
+ li:[`O₂ só se SpO₂ &lt;90%`]},
+{g:'Cardiovascular',ico:'🫁',t:'Tromboembolismo pulmonar',r:[
+ ['Cristaloide',`500 mL em 15–30 min`,''],
+ ['Heparina',`HNF (bólus)`,''],
+ ['~Alteplase',`50 mg bólus (repetir 50 mg aos 30 min)`,`Alternativa 0,6–1 mg/kg ${W(0.6,1,'mg',0,100)}, máx 100 mg`]],
+ li:[`Se trombólise em PCR: manter RCP 60–90 min`]},
+{g:'Cardiovascular',ico:'💧',t:'Edema agudo do pulmão',r:[
+ ['Dinitrato de isossorbido (DNI)',`1–2 mg EV (1–2 mL de 1 mg/mL), repetir 5/5 min`,''],
+ ['Furosemida',`40–60 mg EV (4–6 mL)`,''],
+ ['Morfina',`2 mg EV`,''],
+ ['Dobutamina',`250 mg + 30 mL = 5 mg/mL`,`2,5 mcg/kg/min = ${P(2.5,5000)} · 5 = ${P(5,5000)} · 10 = ${P(10,5000)}`]],
+ li:[`CPAP precoce`,`70 kg: 2,5 = 2,1 · 5 = 4,2 · 10 = 8,4 mL/h`]},
+{g:'Cardiovascular',ico:'📈',t:'Emergência hipertensiva',r:[
+ ['Captopril',`25 mg VO/SL, repetir após 30–60 min`,''],
+ ['Labetalol',`20 mg EV (4 mL); 20 mg cada 10 min`,`Máx 300 mg · AVC: labetalol, sem nitratos`],
+ ['Sulfato de magnésio',`6 g (30 mL) se pré-eclâmpsia`,`Ver cartão Eclâmpsia`],
+ ['~Esmolol',`500 mcg/kg/min durante 1 min → 50 mcg/kg/min`,''],
+ ['Morfina',`Se disseção da aorta (analgesia)`,''],
+ ['Diazepam',`5 mg EV cada 5 min`,`Estado hiperadrenérgico (cocaína/anfetaminas)`]]},
+{g:'Cardiovascular',ico:'🦠',t:'Sépsis / choque',r:[
+ ['Cristaloide',`SF ou Ringer 500–1000 mL, até 2×`,''],
+ ['Noradrenalina',`10 mg qsp 50 mL = 200 mcg/mL`,`0,05 mcg/kg/min = ${P(0.05,200)} · 0,1 = ${P(0.1,200)} · 0,2 = ${P(0.2,200)} · 0,5 = ${P(0.5,200)} · 1 = ${P(1,200)}`],
+ ['~Ceftriaxone',`100 mg/kg ${W(100,0,'mg',0,4000)}`,`Máx 4 g`]],
+ li:[`70 kg: 0,05 = 1,05 · 0,1 = 2,1 · 0,2 = 4,2 · 0,5 = 10,5 · 1 = 21 mL/h`,`RCM noradrenalina: 0,05–0,15 até 1,5 mcg/kg/min`]},
+
+/* ===== RESPIRATÓRIO / ALERGIA ===== */
+{g:'Respiratório e alergia',ico:'🌬️',t:'Asma / broncospasmo grave',r:[
+ ['Salbutamol',`5 mg nebulizado + ipratrópio, até 3× cada 20–30 min`,'GINA'],
+ ['Ipratrópio',`0,25 mg (250 mcg) nebulizado com salbutamol`,''],
+ ['Beclometasona',`2 puffs`,''],
+ ['Hidrocortisona',`200 mg EV`,''],
+ ['Adrenalina',`0,3 mg SC`,''],
+ ['Sulfato de magnésio',`2 g EV em ~20 min`,''],
+ ['Cetamina',`Indução, ex.: 100 mg`,''],
+ ['Rocurónio',`Ex.: 50 mg`,'']],
+ li:[`Em PCR/ventilado: 8–10 ventilações/min (evitar hiperinsuflação)`]},
+{g:'Respiratório e alergia',ico:'🐝',t:'Anafilaxia (adulto)',r:[
+ ['Adrenalina',`0,5 mg IM (0,5 mL de 1 mg/mL, não diluída)`,`Repetir cada 3–5 min`],
+ ['Cristaloide',`10–20 mL/kg ${W(10,20,'mL')}`,''],
+ ['Salbutamol',`Se broncospasmo`,''],
+ ['Clemastina',`2 mg EV`,''],
+ ['Hidrocortisona',`200 mg EV`,`Não por rotina`],
+ ['Adrenalina (perfusão)',`Refratária: 1 mg qsp 100 mL = 10 mcg/mL · 0,5–1 mL/kg/h`,`${W(0.5,1,'mL/h')} = ${W(0.5/6,1/6,'mcg/min')}`]],
+ li:[`O₂ 15 L/min`,`70 kg: 35–70 mL/h = 5,8–11,7 mcg/min`]},
+
+/* ===== METABÓLICO ===== */
+{g:'Metabólico',ico:'⚗️',t:'Hipercaliémia',r:[
+ ['Gluconato de cálcio 10%',`Segundo protocolo (ex.: 30 mL = 3 amp)`,''],
+ ['~Cloreto de cálcio 10%',`10 mL`,''],
+ ['Bicarbonato',`50 mmol = 50 mL de 8,4%`,''],
+ ['Salbutamol',`10–20 mg nebulizado`,''],
+ ['~Insulina + glucose',`Insulina rápida 10 U + glucose 25 g`,`Se glicemia &lt;7 mmol/L: D10% 50 mL/h durante 5 h`]]},
+{g:'Metabólico',ico:'🧂',t:'Hiponatrémia, hipocalcémia, crise adrenal, CAD',r:[
+ ['NaCl 3%',`150 mL em 20 min (hiponatrémia sintomática grave)`,`Preparação: ver cartão AVC/HIC`],
+ ['Gluconato de cálcio 10%',`10–20 mL em 50–100 mL, em ~10 min (hipocalcémia)`,''],
+ ['Hidrocortisona',`100 mg EV + NaCl 0,9% 1 L na 1.ª h (crise adrenal)`,''],
+ ['~Insulina',`0,1 U/kg/h ${W(0.1,0,'U/h')} (CAD)`,'']]},
+{g:'Metabólico',ico:'🍬',t:'Hipoglicemia / depressão da consciência',r:[
+ ['Glucose 30%',`1 amp = 6 g (20 mL) · 2 = 12 g · 3 = 18 g · 4 = 24 g`,`Titular pela glicemia`],
+ ['~Glucagon',`IM se sem acesso venoso`,''],
+ ['Naloxona',`0,4–0,8 mg IM/EV`,''],
+ ['Flumazenil',`0,1–0,2 mg EV, repetir até 1 mg`,'']]},
+
+/* ===== NEUROLÓGICO ===== */
+{g:'Neurológico',ico:'⚡',t:'Convulsões / estado de mal (adulto)',r:[
+ ['Diazepam',`5 mg EV (1 mL), repetir · retal (5 mg/2,5 mL) se sem acesso`,''],
+ ['Midazolam',`10 mg = 2 mL da ampola (5 mg/mL)`,''],
+ ['Levetiracetam',`60 mg/kg EV em 15 min, máx 4,5 g ${W(60,0,'mg',100,4500)}`,`70 kg: 4,2 g = 42 mL = 8,4 amp`],
+ ['Propofol',`1–2 mg/kg ${W(1,2,'mg',10)}`,`Estado de mal refratário, com via aérea protegida`],
+ ['~Fenitoína',`20 mg/kg em 30 min ${W(20,0,'mg')}`,'']],
+ warn:[`A carga só tem 2 amp de levetiracetam (1 g).`]},
+{g:'Neurológico',ico:'🧠',t:'AVC / hipertensão intracraniana',r:[
+ ['Propofol + rocurónio',`Se EOT: propofol 1–2 mg/kg ${W(1,2,'mg',10)} · rocurónio 1,0–1,2 mg/kg ${W(1,1.2,'mg',10)}`,''],
+ ['Paracetamol',`1 g EV se febre`,''],
+ ['Labetalol',`HTA no AVC (sem nitratos)`,`Ver Emergência hipertensiva`],
+ ['NaCl 3%',`100 mL (HIC)`,`Preparar: 11 mL NaCl 20% + 89 mL NaCl 0,9% · ou 15 mL NaCl 20% + 85 mL água destilada`],
+ ['~Manitol',`0,25–1 g/kg em 30 min ${W(0.25,1,'g')}`,'']]},
+{g:'Neurológico',ico:'🤕',t:'TCE grave',r:[
+ ['Etomidato',`0,3 mg/kg ${W(0.3,0,'mg',2)}`,`70 kg ≈ 21 mg ≈ 10,5 mL`],
+ ['Propofol / midazolam',`Alternativas para indução/sedação`,''],
+ ['Rocurónio',`1–1,2 mg/kg ${W(1,1.2,'mg',10)}`,''],
+ ['Paracetamol',`1 g EV`,''],
+ ['~Lidocaína',`1 mg/kg ${W(1,0,'mg')}`,''],
+ ['~Manitol',`0,25–1 g/kg ${W(0.25,1,'g')}`,'']],
+ li:[`EtCO₂ 35–45 mmHg`,`PAS &gt;90 mmHg`,`NaCl 3%: ver cartão AVC/HIC`]},
+
+/* ===== TOXICOLOGIA / AMBIENTE ===== */
+{g:'Toxicologia e ambiente',ico:'☠️',t:'Intoxicações',r:[
+ ['Naloxona',`0,4–0,8 mg EV/IM, titular`,`Guia: máx 2 mg · RCM: 0,4–2 mg repetir cada 2–3 min; reconsiderar diagnóstico se &gt;10 mg`],
+ ['Flumazenil',`Bólus 0,1–0,2 mg (até 1 mg) · perfusão 0,1–1 mg/h`,`RCM perfusão 0,1–0,4 mg/h · evitar se tricíclicos`],
+ ['Bicarbonato',`0,5–2 mEq/kg (tricíclicos, QRS largo) ${W(0.5,2,'mEq',1)}`,'8,4% = 1 mEq/mL'],
+ ['Diazepam',`5 mg EV, repetir (agitação/convulsões)`,''],
+ ['Haloperidol',`5 mg IM`,'']]},
+{g:'Toxicologia e ambiente',ico:'🧪',t:'Organofosforados',r:[
+ ['Atropina',`2 mg EV (6 mg se risco de vida), repetir cada 15 min até atropinização`,''],
+ ['Obidoxima',`250 mg EV (OMS: 250 mg + 750 mg/24 h)`,`Pesticidas: 3 mg/kg ${W(3,0,'mg',250)} → 0,4 mg/kg/h ${W(0.4,0,'mg/h')}`],
+ ['Diazepam',`Se convulsões`,'']]},
+{g:'Toxicologia e ambiente',ico:'🌡️',t:'Hipotermia, golpe de calor, afogamento',r:[
+ ['Adrenalina',`Hipotermia &lt;30 ºC: 1 dose só · 30–35 ºC: intervalo 6–10 min`,''],
+ ['Cristaloide',`Aquecido a 38–42 ºC`,'']],
+ li:[`Hipotermia &lt;30 ºC com FV: máx 3 choques, depois adiar até reaquecer`,`Golpe de calor: arrefecer até &lt;39 ºC`,`Afogamento: 5 ventilações iniciais`]},
+
+/* ===== TRAUMA ===== */
+{g:'Trauma',ico:'🩸',t:'Trauma grave',r:[
+ ['Cristaloide',`Bólus 250–500 mL`,`Alvo PAS 80–90 mmHg (&gt;90 se TCE)`],
+ ['Ácido tranexâmico',`1 g EV em ≥10 min (2 amp = 10 mL), se &lt;3 h`,`+1 g em 8 h`],
+ ['Cetamina',`20 mg EV`,''],
+ ['Morfina',`3–5 mg EV`,'']]},
+{g:'Trauma',ico:'🫃',t:'Torácico, abdominal, esmagamento, vertebromedular',r:[
+ ['Ácido tranexâmico',`1 g (abdominal com hemorragia)`,''],
+ ['Cetamina',`20 mg EV`,''],
+ ['Morfina',`3–5 mg EV`,''],
+ ['NaCl 0,9%',`Esmagamento: até 1500 mL/h, depois 500 mL/h alternando com D5W`,''],
+ ['Bicarbonato',`Esmagamento: 50 mEq por litro de soro`,''],
+ ['~Manitol',`Esmagamento: 10 g por litro`,''],
+ ['Noradrenalina',`TVM: se hipotensão após fluidos`,''],
+ ['Atropina',`TVM: 0,5–1 mg se bradicardia`,'']],
+ li:[`Toracostomia no 4.º espaço intercostal`,`TVM: cristaloide 250–500 mL`]},
+{g:'Trauma',ico:'🔥',t:'Queimados (adulto)',r:[
+ ['Ringer lactato',`500 mL/h inicial`,`Elétrica: 20 mL/kg na 1.ª h ${W(20,0,'mL')}`],
+ ['Morfina',`2 mg EV cada 5 min, máx 0,2 mg/kg ${W(0.2,0,'mg',1)}`,''],
+ ['Cetamina',`3–7 mg/kg IM ${W(3,7,'mg',50)}`,`EOT: propofol 1–2 mg/kg ou cetamina 1–2 mg/kg ${W(1,2,'mg',50)}`]],
+ html:`<div class="mini"><label for="scq">SCQ</label><input id="scq" inputmode="decimal" value="20"> %</div>
+  <div>Parkland 4 mL × kg × %SCQ: total 24 h ${PK('t')} · ½ nas 1.as 8 h ${PK('h')} = ${PK('r')}</div>`,
+ li:[`O₂ 15 L/min · Clark ≥2: considerar EOT`]},
+
+/* ===== OBSTETRÍCIA ===== */
+{g:'Obstetrícia',ico:'🤰',t:'Grávida — trauma / EOT',r:[
+ ['Etomidato',`0,3–0,5 mg/kg ${W(0.3,0.5,'mg',2)}`,''],
+ ['Succinilcolina',`1–1,5 mg/kg ${W(1,1.5,'mg',10)}`,'Diluída 10 mg/mL'],
+ ['Ringer lactato',`Fluido preferencial`,'']],
+ li:[`SpO₂ &gt;97%`,`&gt;20 semanas: deslocamento manual do útero para a esquerda`]},
+{g:'Obstetrícia',ico:'⚡',t:'Eclâmpsia / pré-eclâmpsia',r:[
+ ['Sulfato de magnésio',`4 g EV em 5–10 min (20 mL = 2 amp)`,`Recorrência: +2 g`],
+ ['Diazepam',`10 mg EV`,''],
+ ['Labetalol',`20 mg EV`,'HTA grave ≥160/110 mmHg']],
+ warn:[`O guia indica manutenção de MgSO₄ «3 g/h»; o habitual é 1–2 g/h. Confirmar antes de usar.`]},
+{g:'Obstetrícia',ico:'💔',t:'Grávida em PCR · hemorragia obstétrica',r:[
+ ['Adrenalina',`Doses iguais ao adulto`,''],
+ ['Ácido tranexâmico',`1 g EV (hemorragia pós-parto)`,''],
+ ['Sulfato de magnésio',`4 g / 2 g se eclâmpsia`,''],
+ ['Gluconato de cálcio 10%',`Se toxicidade do magnésio (guia cita cloreto de cálcio; a carga tem gluconato)`,'']]},
+
+/* ===== PEDIATRIA ===== */
+{g:'Pediatria',ico:'👶',t:'Reanimação neonatal',r:[],
+ li:[`5 insuflações iniciais`,`VPP 40/min`,`Compressões:ventilações 3:1`,`SpO₂ alvo: 2' 60% · 3' 70% · 4' 80% · 5' 85% · 10' 90%`]},
+{g:'Pediatria',ico:'📏',t:'Tabela pediátrica (toque numa linha para usar o peso)',id:'ptab',r:[],html:'PTAB'},
+{g:'Pediatria',ico:'🫁',t:'EOT, analgesia e antídotos (ped.)',r:[
+ ['Midazolam',`0,1–0,3 mg/kg (1 mg/mL) ${W(0.1,0.3,'mg',1)}`,''],
+ ['Fentanil',`1 mcg/kg — diluir 1 mL + 4 mL = 10 mcg/mL ${W(1,0,'mcg',10)}`,''],
+ ['Propofol',`1–2 mg/kg ${W(1,2,'mg',10)}`,''],
+ ['Cetamina',`1–2 mg/kg — diluir 1 mL + 4 mL = 10 mg/mL ${W(1,2,'mg',10)}`,''],
+ ['Etomidato',`0,3 mg/kg ${W(0.3,0,'mg',2)}`,''],
+ ['Rocurónio',`0,6–1 mg/kg ${W(0.6,1,'mg',10)}`,''],
+ ['~Tiopental',`3–5 mg/kg ${W(3,5,'mg')}`,''],
+ ['Morfina',`Analgesia 0,05–0,2 mg/kg (1 mg/mL) ${W(0.05,0.2,'mg',1)}`,''],
+ ['Cetamina IM',`Analgesia 3–4 mg/kg IM (50 mg/mL) ${W(3,4,'mg',50)}`,''],
+ ['Metoclopramida',`0,1–0,3 mg/kg ${W(0.1,0.3,'mg',5,15)}`,'Máx 10–15 mg'],
+ ['Ondansetron',`0,15 mg/kg (máx 4 mg) ${W(0.15,0,'mg',2,4)} · 0,2 mg/kg (máx 8 mg) ${W(0.2,0,'mg',2,8)}`,''],
+ ['Naloxona',`0,01 mg/kg, máx 0,4 mg ${W(0.01,0,'mg',0.4,0.4)}`,''],
+ ['Flumazenil',`0,01 mg/kg ${W(0.01,0,'mg',0.1)}`,''],
+ ['Bicarbonato',`0,5–2 mEq/kg, máx 50 ${W(0.5,2,'mEq',1,50)}`,''],
+ ['~Sugamadex',`2 mg/kg ${W(2,0,'mg')}`,''],
+ ['~Neostigmina + atropina',`Neostigmina 0,04 mg/kg ${W(0.04,0,'mg')} + atropina 0,02 mg/kg ${W(0.02,0,'mg',0.5)}`,'']]},
+{g:'Pediatria',ico:'💉',t:'Perfusões pediátricas (qsp 50 mL)',r:[
+ ['Midazolam',`5 mg × kg ${W(5,0,'mg')} → 1 mL/h = 0,1 mg/kg/h`,'0,1–0,9 mg/kg/h'],
+ ['Fentanil',`50 mcg × kg ${W(50,0,'mcg')} → 1 mL/h = 1 mcg/kg/h`,'1–9 mcg/kg/h'],
+ ['Morfina',`1 mg × kg ${W(1,0,'mg')} → 1 mL/h = 20 mcg/kg/h`,'5–20 mcg/kg/h'],
+ ['Propofol',`Puro (10 mg/mL): 0,1 × kg mL/h ${W(0.1,0,'mL/h')} = 1 mg/kg/h`,'1–9 mg/kg/h'],
+ ['Cetamina',`30 mg × kg ${W(30,0,'mg')} → 1 mL/h = 10 mcg/kg/min`,'10–40 mcg/kg/min'],
+ ['~Tiopental',`25 mg/mL: 0,04 × kg mL/h ${W(0.04,0,'mL/h')} = 1 mg/kg/h`,'1–5 mg/kg/h'],
+ ['Dobutamina',`3 mg × kg ${W(3,0,'mg')} → 1 mL/h = 1 mcg/kg/min`,'5–15 mcg/kg/min'],
+ ['Noradrenalina',`0,3 mg × kg ${W(0.3,0,'mg')} em G5% → 1 mL/h = 0,1 mcg/kg/min`,'0,05–2 mcg/kg/min'],
+ ['Adrenalina',`0,3 mg × kg ${W(0.3,0,'mg')} em SF → 1 mL/h = 0,1 mcg/kg/min`,'0,05–2 mcg/kg/min'],
+ ['Isoprenalina',`0,3 mg × kg ${W(0.3,0,'mg')} em G5% → 1 mL/h = 0,1 mcg/kg/min`,'0,1–0,8 mcg/kg/min'],
+ ['Salbutamol EV',`1,5 mg × kg ${W(1.5,0,'mg')} → 1 mL/h = 0,5 mcg/kg/min`,'0,5–2 mcg/kg/min'],
+ ['~Dopamina',`3 mg × kg ${W(3,0,'mg')} → 1 mL/h = 1 mcg/kg/min`,'5–15 mcg/kg/min']]},
+{g:'Pediatria',ico:'⚡',t:'PCR pediátrica',r:[
+ ['Desfibrilhação',`4 J/kg ${W(4,0,'J',0,360)}`,'Até 8 J/kg, máx 360 J'],
+ ['Adrenalina',`10 mcg/kg = 0,1 mL/kg da seringa 0,1 mg/mL ${W(0.01,0,'mg',0.1,1)}`,'Máx 1 mg · cada ~4 min'],
+ ['Amiodarona',`5 mg/kg — 150 mg qsp 15 mL D5W = 10 mg/mL (0,5 mL/kg) ${W(5,0,'mg',10,300)}`,'Após 3.º e 5.º choque · 1.ª máx 300 mg, 2.ª máx 150 mg'],
+ ['Atropina',`20 mcg/kg — 0,5 mg qsp 5 mL = 0,1 mg/mL (0,2 mL/kg) ${W(0.02,0,'mg',0.1)}`,'']]},
+{g:'Pediatria',ico:'🐇',t:'Taquiarritmias pediátricas',r:[
+ ['Adenosina',`0,1 mg/kg (máx 6) ${W(0.1,0,'mg',3,6)} → 0,2 (máx 12) ${W(0.2,0,'mg',3,12)} → 0,3 (máx 18) ${W(0.3,0,'mg',3,18)}`,'Bólus rápido + flush'],
+ ['Cardioversão',`1 → 2 → 4 J/kg ${W(1,0,'J')} · ${W(2,0,'J')} · ${W(4,0,'J')}`,'Sincronizada'],
+ ['Amiodarona',`5 mg/kg em 20 min ${W(5,0,'mg',50,300)}`,'']]},
+{g:'Pediatria',ico:'🐝',t:'Anafilaxia pediátrica',r:[
+ ['Adrenalina',`IM 1 mg/mL: &lt;6 m 0,05 mL · 6 m–6 a 0,15 mL · 6–12 a 0,3 mL · &gt;12 a 0,5 mL`,'Repetir cada 5 min se necessário'],
+ ['Cristaloide',`10 mL/kg ${W(10,0,'mL')}`,''],
+ ['Clemastina',`0,025 mg/kg, máx 2 mg ${W(0.025,0,'mg',1,2)}`,''],
+ ['Hidrocortisona',`4 mg/kg ${W(4,0,'mg',50,200)}`,'Por idade: &lt;6 m 25 · 6 m–6 a 50 · 6–12 a 100 · &gt;12 a 200 mg'],
+ ['~Hidroxizina',`1 mg/kg, máx 100 mg ${W(1,0,'mg',0,100)}`,'']]},
+{g:'Pediatria',ico:'🌬️',t:'Asma, laringite, bronquiolite (ped.)',r:[
+ ['Salbutamol',`Nebulização 1 gota/kg (mín 7, máx 24 gotas) ${W(1,0,'gotas',0,24)}`,'Inalador: ≤20 kg 2–3 puffs · &gt;20 kg 4–6 puffs · EV 0,5–2 mcg/kg/min (ver perfusões)'],
+ ['Ipratrópio',`&lt;15 kg 125 mcg · 15–30 kg 250 mcg · &gt;30 kg 500 mcg`,''],
+ ['Hidrocortisona',`4 mg/kg ${W(4,0,'mg',50,200)}`,''],
+ ['Sulfato de magnésio',`50 mg/kg em 50 mL, em 30 min, máx 2 g ${W(50,0,'mg',200,2000)}`,''],
+ ['Adrenalina',`Laringite: nebulizar 0,1–0,5 mL/kg (1 mg/mL) em 3 mL SF ${W(0.1,0.5,'mL',0,5)}`,'Máx ≤4 a 2,5 mL · &gt;4 a 5 mL'],
+ ['~Dexametasona',`0,6 mg/kg, máx 10 mg ${W(0.6,0,'mg',0,10)}`,''],
+ ['Salbutamol (bronquiolite)',`0,03 mL/kg (0,3–1 mL) + 5 mL SF ${W(0.03,0,'mL',0,1)}`,'Não usar &lt;3 meses'],
+ ['Adrenalina (bronquiolite)',`1 mg + 3 mL SF nebulizado`,'Alvo SpO₂ &gt;95%']]},
+{g:'Pediatria',ico:'🍬',t:'Hipoglicemia, convulsões, HIC (ped.)',r:[
+ ['Glucose 10%',`&lt;10 a / &lt;30 kg: 5 mL/kg ${W(5,0,'mL')} · RN 2,5 mL/kg ${W(2.5,0,'mL')}`,'G10% = retirar 20 mL de 100 mL G5% + 20 mL G30%'],
+ ['Glucose 30%',`2 mL/kg ${W(2,0,'mL',0,20)}`,'&gt;10 a / &gt;30 kg: 1 amp (20 mL)'],
+ ['~Glucagon',`&lt;25 kg 0,5 mg · &gt;25 kg 1 mg IM`,''],
+ ['Diazepam',`EV 0,15–0,2 mg/kg ${W(0.15,0.2,'mg',5)}`,'Retal: &lt;5 a 5 mg · &gt;5 a 10 mg'],
+ ['Midazolam',`IN/oral 0,4 mg/kg (5 mg/mL) ${W(0.4,0,'mg',5)} · EV 0,1–0,3 (1 mg/mL) ${W(0.1,0.3,'mg',1)} · IM 0,1–0,2 (5 mg/mL) ${W(0.1,0.2,'mg',5)}`,''],
+ ['Levetiracetam',`40 mg/kg (20–60) em 15 min ${W(40,0,'mg',100)}`,''],
+ ['~Fenitoína',`20 mg/kg em 20 min, máx 1,5 g ${W(20,0,'mg',0,1500)}`,''],
+ ['~Ácido valproico',`30 mg/kg, máx 3 g ${W(30,0,'mg',0,3000)}`,''],
+ ['~Manitol 10%',`2,5 mL/kg ${W(2.5,0,'mL')}`,''],
+ ['NaCl 3%',`3–5 mL/kg em 10–20 min ${W(3,5,'mL')}`,`Perfusão 0,1–1 mL/kg/h ${W(0.1,1,'mL/h')}`]],
+ warn:[`O guia indica levetiracetam pediátrico «máx 1,5 g», diferente do adulto (60 mg/kg, máx 4,5 g). O cálculo acima não aplica máximo — confirmar.`]},
+{g:'Pediatria',ico:'🩸',t:'Trauma e queimados (ped.)',r:[
+ ['Cristaloide',`20 mL/kg até 3× ${W(20,0,'mL')}`,`ERC: 10 mL/kg ${W(10,0,'mL')}`],
+ ['Ácido tranexâmico',`15–20 mg/kg em 10 min, máx 1 g ${W(15,20,'mg',100,1000)}`,`Depois 2 mg/kg/h durante 8 h ${W(2,0,'mg/h')}`],
+ ['Morfina',`0,1 mg/kg ${W(0.1,0,'mg',1)}`,''],
+ ['Etomidato',`0,2–0,5 mg/kg ${W(0.2,0.5,'mg',2)}`,''],
+ ['Midazolam',`0,3–0,35 mg/kg ${W(0.3,0.35,'mg',1)}`,`Hipotenso: 0,1 mg/kg ${W(0.1,0,'mg',1)}`]],
+ li:[`Queimados SCQ &gt;10%: Parkland (cartão Queimados adulto, com o peso da criança) + manutenção se &lt;20 kg`,`Manutenção 4-2-1 (0–10 kg 4 · 10–20 kg 2 · &gt;20 kg 1 mL/kg/h): ${M()}`]}
+];
+
+/* ---------- carga A–Z ---------- */
+const D=[
+ {n:'Ácido tranexâmico (TXA)',k:['tranex'],a:'500 mg/5 mL',p:'1 g = 2 amp = 10 mL, em ≥10 min',l:'C1'},
+ {n:'AAS',k:['aas'],a:'100 mg comp',l:'BC'},
+ {n:'Acetilsalicilato de lisina',k:['lisina'],a:'900 mg/5 mL EV',l:'BC'},
+ {n:'Adenosina',a:'6 mg/2 mL (3 mg/mL)',p:'Bólus EV rápido + flush',l:'BC'},
+ {n:'Adrenalina',a:'1 mg/mL',p:'IM: direto · PCR: 1 mg + 9 mL = 0,1 mg/mL · perfusão: 1 mg qsp 50 mL = 20 mcg/mL',l:'C1'},
+ {n:'Amiodarona',a:'150 mg/3 mL (50 mg/mL)',p:'Diluir só em D5W · 300 mg = 2 amp',l:'C1'},
+ {n:'Atropina',a:'0,5 mg/mL',l:'C1'},
+ {n:'Beclometasona',a:'Inalador'},
+ {n:'Bicarbonato de sódio 8,4%',k:['bicarbonato'],a:'100 mL (1 mmol/mL = 1 mEq/mL)',l:'FL'},
+ {n:'Captopril',a:'25 mg comp (VO/SL)',l:'BC'},
+ {n:'Cetamina',k:['cetamina'],a:'500 mg/10 mL (50 mg/mL)',p:'Pediatria: 1 mL + 4 mL = 10 mg/mL',l:'C3'},
+ {n:'Clemastina',a:'2 mg/2 mL',l:'C2'},
+ {n:'Clopidogrel',a:'300 mg comp',l:'BC'},
+ {n:'Cloropromazina',a:'25 mg/5 mL',p:'O guia não indica dose',l:'C4'},
+ {n:'Diazepam',a:'10 mg/2 mL (5 mg/mL) · retal 5 mg/2,5 mL',p:'EV: não diluir, administrar lento',l:'C3',l2:'BT'},
+ {n:'Digoxina',a:'0,5 mg/2 mL',p:'Diluir em 50 mL D5W, em 30 min',l:'C2'},
+ {n:'Dinitrato de isossorbido (DNI)',k:['dni'],a:'10 mg/10 mL (1 mg/mL)',l:'C2'},
+ {n:'Dobutamina',a:'250 mg/20 mL',p:'+30 mL = 50 mL a 5 mg/mL',l:'AQ'},
+ {n:'Efedrina',a:'50 mg/mL',p:'1 mL + 9 mL = 5 mg/mL · o guia não indica dose',l:'C1'},
+ {n:'Etomidato',a:'20 mg/10 mL (2 mg/mL)',l:'C3'},
+ {n:'Fentanil',a:'0,1 mg/2 mL e 0,5 mg/10 mL (50 mcg/mL)',p:'Adulto: direto · pediatria: 1 mL + 4 mL = 10 mcg/mL',l:'C3'},
+ {n:'Flumazenil',a:'0,5 mg/5 mL (0,1 mg/mL)',l:'C4'},
+ {n:'Furosemida',a:'20 mg/2 mL',l:'C2'},
+ {n:'Glucose 30%',k:['glucose'],a:'6 g/20 mL',l:'FR'},
+ {n:'Gluconato de cálcio 10%',k:['gluconato','calcio /'],a:'10 mL',l:'C1'},
+ {n:'Haloperidol',a:'5 mg/mL',l:'C4'},
+ {n:'Heparina não fracionada',k:['heparina'],a:'5000 UI',l:'BC'},
+ {n:'Hidrocortisona',a:'100 mg/2 mL',l:'C2'},
+ {n:'Ipratrópio',a:'Nebulização'},
+ {n:'Isoprenalina',a:'0,2 mg/mL',p:'5 mL (1 mg) + D5W qsp 50 mL = 20 mcg/mL',l:'AF'},
+ {n:'Labetalol',a:'100 mg/20 mL (5 mg/mL)',l:'C2'},
+ {n:'Levetiracetam',a:'500 mg/5 mL (100 mg/mL)',p:'Diluir em ≥100 mL, 15 min · só 2 amp na carga',l:'C4'},
+ {n:'Metamizol',a:'2 g/5 mL (400 mg/mL)',p:'EV lento',l:'C3'},
+ {n:'Metoclopramida',a:'10 mg/2 mL',l:'C4'},
+ {n:'Midazolam',a:'15 mg/3 mL (5 mg/mL)',p:'+12 mL = 15 mL a 1 mg/mL',l:'C3'},
+ {n:'Morfina',a:'10 mg/mL',p:'1 mL + 9 mL NaCl = 1 mg/mL',l:'C3'},
+ {n:'Naloxona',a:'0,4 mg/mL',l:'C4'},
+ {n:'Nitroglicerina SL',k:['nitroglicerina'],a:'0,5 mg SL',l:'BC'},
+ {n:'Noradrenalina',a:'10 mg/10 mL',p:'qsp 50 mL = 200 mcg/mL',l:'AQ'},
+ {n:'Obidoxima',a:'250 mg/mL'},
+ {n:'Ondansetron',a:'8 mg/4 mL',l:'C4'},
+ {n:'Paracetamol',a:'1 g EV · retal 125/250 mg',l:'FL',l2:'AF'},
+ {n:'Propofol 1%',k:['propofol'],a:'200 mg/20 mL (10 mg/mL)',l:'C3'},
+ {n:'Propranolol',a:'1 mg/mL',l:'C2'},
+ {n:'Rocurónio',k:['rocuronio'],a:'50 mg/5 mL (10 mg/mL)',l:'AF'},
+ {n:'Salbutamol',a:'Inalador / nebulização · EV 0,5 mg/mL',l:'C2'},
+ {n:'Succinilcolina',a:'100 mg/2 mL (50 mg/mL)',p:'+8 mL = 10 mL a 10 mg/mL',l:'AF'},
+ {n:'Sulfato de magnésio',k:['magnesio'],a:'2 g/10 mL (200 mg/mL; 8 mmol)',l:'C1'},
+ {n:'Ticagrelor',a:'90 mg comp',l:'BC'}
+];
+const FLUIDOS=`<ul><li>NaCl 0,9% 10 mL (Comp. 3) · 100 mL · 500 mL</li><li>Polieletrolítico 500 mL (arca aquecida)</li><li>D5W 100 mL · D5/NaCl 500 mL</li>
+<li>NaCl 20% 20 mL (Comp. 3) — para NaCl 3%</li><li>Glucose 30% 6 g/20 mL (frente da mala)</li></ul>`;
+
+const MALA=`<div class="tbl"><table>
+<tr><th>Local</th><th>Conteúdo</th></tr>
+<tr><td><b>Comp. 1</b> Ressuscitar<br><small>A-A-E · Ca-Mg-A · TXA</small></td><td>Atropina, adrenalina, efedrina, gluconato de cálcio, sulfato de magnésio, amiodarona, ácido tranexâmico</td></tr>
+<tr><td><b>Comp. 2</b> Cardio/Resp</td><td>Hidrocortisona, clemastina, salbutamol EV, labetalol, propranolol, digoxina, DNI, furosemida</td></tr>
+<tr><td><b>Comp. 3</b> Dor + dormir + intubar</td><td>Fentanil, morfina, metamizol, diazepam, midazolam, cetamina, etomidato, propofol, NaCl 0,9% 10 mL, NaCl 20%</td></tr>
+<tr><td><b>Comp. 4</b> Neuro/antídotos/GI</td><td>Levetiracetam, flumazenil, naloxona, ondansetron, metoclopramida, haloperidol, cloropromazina</td></tr>
+<tr><td><b>Bolsa central</b> SCA</td><td>AAS, acetilsalicilato de lisina, adenosina, clopidogrel, ticagrelor, heparina, captopril, nitroglicerina</td></tr>
+<tr><td><b>Bolsas traseiras</b></td><td>Diazepam retal</td></tr>
+<tr><td><b>Frente</b></td><td>Glucose 30%</td></tr>
+<tr><td><b>Viatura · arca frigorífica</b></td><td>Isoprenalina, rocurónio, succinilcolina, paracetamol retal</td></tr>
+<tr><td><b>Viatura · arca aquecida</b></td><td>Polieletrolítico; dobutamina, noradrenalina, propofol, fentanil</td></tr>
+<tr><td><b>Viatura · fluidos de reserva</b></td><td>NaCl 100 mL, D5W 100 mL, paracetamol 1 g, bicarbonato, D5/NaCl 500 mL, polieletrolítico</td></tr>
+</table></div>`;
+
+const PT=[['RN','3,5','40','100–180','40–60','3–3,5','R 0–1','8,5–9'],['3 m','6','35','90–180','45–75','3,5','R 1','10'],
+ ['6 m','7,5','30','90–180','50–90','3,5–4','R 1','11'],['1 a','10','24','90–170','50–100','4–4,5','R 1','11'],
+ ['2 a','12','22','80–140','50–100','4,5–5','R 2 / C 1','12'],['3 a','14','20','80–140','50–100','5','C 1–2','13'],
+ ['5 a','18','16–20','70–120','60–90','5,5','C 1–2','14'],['7 a','22','16–20','70–120','60–90','6','C 2','16'],
+ ['10 a','33','16–20','60–110','60–90','6,5','C 2','17'],['12 a','40','14–18','60–100','65–95','7','C 2–3','18'],
+ ['15 a','50','14–16','60–100','65–95','7,5','C 3','19']];
+const PTAB=`<div class="tbl"><table><tr><th>Idade</th><th>kg</th><th>FR</th><th>FC</th><th>PAM</th><th>TET</th><th>Lâmina</th><th>Prof. cm</th></tr>
+${PT.map(r=>`<tr class="pick" data-kg="${r[1].replace(',','.')}">${r.map((c,i)=>i<2?`<td><b>${c}</b></td>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
+<ul><li>TAS mínima: 0–1 m 50–60 · 1–12 m 70 · 1–10 a 70 + 2 × idade · &gt;10 a 90 mmHg</li>
+<li>Ventilação: RN FR 40–60 · lactente 25–40 · criança 15–30 · PEEP 4–6 · PIP 25–30 · VC 6–8 mL/kg ${W(6,8,'mL')}</li></ul>`;
+
+/* ---------- render ---------- */
+const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const strip=s=>s.replace(/<[^>]+>/g,' ');
+function rows(r){return r.map(([f,d,n])=>{const fc=f.startsWith('~');return `<div class="r${fc?' fc':''}"><b>${fc?f.slice(1):f}</b><div>${d}${n?`<span class="n">${n}</span>`:''}</div></div>`}).join('')}
+function card(c){
+  const body=(c.r.length?rows(c.r):'')+(c.html==='PTAB'?PTAB:(c.html||''))+(c.li?`<ul>${c.li.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+(c.warn||[]).map(w=>`<div class="warn">${w}</div>`).join('');
+  return `<section class="card" data-g="${c.g}"><h3><span>${c.ico}</span>${c.t}</h3><div class="bd">${body}</div></section>`;
+}
+function drugCard(d){
+  const keys=(d.k||[d.n.split(' ')[0]]).map(nrm);
+  const uses=[];
+  S.forEach(c=>c.r.forEach(([f,dose])=>{const nf=nrm(f.replace(/^~/,''));if(keys.some(k=>nf.includes(k)))uses.push(`<li><b>${c.t}:</b> ${dose}</li>`)}));
+  const loc=[d.l,d.l2].filter(Boolean).map(x=>`<span class="loc">📍 ${LOC[x]}</span>`).join(' ')||'<span class="loc">📍 localização não indicada no mapa</span>';
+  return `<section class="card" data-g="Carga A–Z"><h3>${d.n}</h3><div class="bd">
+   <div class="r"><b>Apresentação</b><div>${d.a}</div></div>${d.p?`<div class="r"><b>Preparação</b><div>${d.p}</div></div>`:''}
+   <div>${loc}</div>${uses.length?`<ul>${uses.join('')}</ul>`:''}</div></section>`;
+}
+const G=[...new Set(S.map(c=>c.g)),'Carga A–Z','Mala'];
+let html='';
+G.forEach(g=>{
+  let cards='';
+  if(g==='Carga A–Z'){cards=[...D].sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(drugCard).join('')+card({g,ico:'💧',t:'Fluidos na carga',r:[],html:FLUIDOS})}
+  else if(g==='Mala'){cards=card({g,ico:'🧰',t:'Onde está na mala / viatura',r:[],html:MALA,li:['Mnemónica: 1 = Ressuscitar · 2 = Cardio/Resp · 3 = Dor + dormir + intubar · 4 = Neuro/antídotos/GI · Centro = SCA · Frente = glucose','Obidoxima, ipratrópio e beclometasona não aparecem no mapa do guia']})}
+  else cards=S.filter(c=>c.g===g).map(card).join('');
+  html+=`<div class="grp" data-g="${g}"><h2 class="g">${g}</h2><div class="grid">${cards}</div></div>`;
+});
+document.getElementById('main').innerHTML=html;
+document.getElementById('nav').innerHTML=['Tudo',...G].map((g,i)=>`<button type="button" data-g="${g}"${i?'':' class="on"'}>${g}</button>`).join('');
+
+/* ---------- cálculo ---------- */
+function f(x){const a=Math.abs(x);return x.toLocaleString('pt-PT',{maximumFractionDigits:a<1?2:a<100?1:0})}
+const kgEl=document.getElementById('kg');
+function upd(){
+  const kg=parseFloat(String(kgEl.value).replace(',','.'));
+  const ok=kg>0&&kg<300;
+  const scqEl=document.getElementById('scq');const scq=scqEl?parseFloat(String(scqEl.value).replace(',','.'))||0:0;
+  document.querySelectorAll('.w').forEach(e=>{
+    e.classList.toggle('na',!ok);
+    if(!ok){e.textContent='indicar peso';return}
+    const t=e.dataset.t;
+    if(t==='d'){
+      const d=+e.dataset.d,h=e.dataset.h?+e.dataset.h:0,u=e.dataset.u,c=e.dataset.c?+e.dataset.c:0,m=e.dataset.m?+e.dataset.m:0;
+      let lo=d*kg,hi=h?h*kg:0,cap=false;
+      if(m){if(lo>=m){lo=m;hi=0;cap=true}else if(hi>m){hi=m;cap=true}}
+      let s=f(lo)+(hi?'–'+f(hi):'')+' '+u;
+      if(c)s+=' = '+f(lo/c)+(hi?'–'+f(hi/c):'')+' mL';
+      e.textContent='≈ '+s+(cap?' (máx)':'');
+    }else if(t==='p'){e.textContent='≈ '+f(+e.dataset.d*kg*60/+e.dataset.c)+' mL/h'}
+    else if(t==='m'){const v=kg<=10?4*kg:kg<=20?40+2*(kg-10):60+(kg-20);e.textContent='≈ '+f(v)+' mL/h'}
+    else if(t==='pk'){const tot=4*kg*scq,k=e.dataset.k;e.textContent=k==='t'?'≈ '+f(tot)+' mL':k==='h'?'≈ '+f(tot/2)+' mL':'≈ '+f(tot/16)+' mL/h'}
+  });
+  document.querySelectorAll('tr.pick').forEach(r=>r.classList.toggle('sel',ok&&+r.dataset.kg===kg));
+  if(ok)try{localStorage.setItem('vmer-kg',String(kg))}catch(_){}
+}
+try{const s=localStorage.getItem('vmer-kg');if(s)kgEl.value=s.replace('.',',')}catch(_){}
+const setKg=v=>{kgEl.value=String(v).replace('.',',');upd()};
+kgEl.addEventListener('input',upd);
+document.addEventListener('input',e=>{if(e.target.id==='scq')upd()});
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const k=parseFloat(kgEl.value.replace(',','.'))||0;setKg(Math.max(1,Math.round(k+ +b.dataset.step)))});
+document.querySelectorAll('[data-kg]').forEach(b=>b.addEventListener('click',()=>setKg(b.dataset.kg)));
+
+/* ---------- filtro e pesquisa ---------- */
+let curG='Tudo';
+const qEl=document.getElementById('q');
+function filt(){
+  const terms=nrm(qEl.value.trim()).split(/\s+/).filter(Boolean);let any=false;
+  document.querySelectorAll('.grp').forEach(gr=>{
+    let vis=0;
+    gr.querySelectorAll('.card').forEach(c=>{
+      const okG=terms.length||curG==='Tudo'||c.dataset.g===curG;
+      const txt=nrm(c.textContent);
+      const ok=okG&&terms.every(t=>txt.includes(t));
+      c.style.display=ok?'':'none';if(ok)vis++;
+    });
+    gr.style.display=vis?'':'none';if(vis)any=true;
+  });
+  document.getElementById('empty').style.display=any?'none':'block';
+}
+qEl.addEventListener('input',filt);
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  curG=b.dataset.g;qEl.value='';
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  filt();window.scrollTo({top:0});
+});
+upd();
+</script>
+</body>
+</html>
